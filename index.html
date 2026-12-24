@@ -228,14 +228,15 @@ body[data-skin=pastel] #dim,body[data-skin=pastel] #modal{background:#5b3a6370}
 body[data-skin=neon] .frame{box-shadow:0 0 0 2px var(--fre),0 0 26px #ff2e8870,inset 0 0 22px #00e5ff26}
 body[data-skin=pastel] .frame{box-shadow:0 0 0 3px var(--fre),0 10px 24px #c0809a55,inset 0 2px 0 #fff}
 #board{position:relative;display:grid;grid-template-columns:repeat(8,48px);grid-template-rows:repeat(8,48px);background:var(--bd);border-radius:14px;touch-action:none}
-#board .cell{position:relative;padding:1px}
-#board .cell:empty::before{content:'';position:absolute;inset:2px;border-radius:15%;background:var(--gl)}
+/* the gap between blocks is 3 screen pixels across and down alike (1 on the top/left of a cell, 2 on the bottom/right); --u is one screen pixel, set by fit() */
+#board .cell{position:relative;padding:var(--u,.4px) calc(var(--u,.4px)*2) calc(var(--u,.4px)*2) var(--u,.4px)}
+#board .cell:empty::before{content:'';position:absolute;inset:calc(var(--u,.4px)*3) calc(var(--u,.4px)*4) calc(var(--u,.4px)*4) calc(var(--u,.4px)*3);border-radius:15%;background:var(--gl)}
 .tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:400px;height:142px;gap:8px;touch-action:none;flex:none}
 /* tray slots have no box behind them in any theme: the blocks sit straight on the background */
 .slot{display:grid;place-items:center;border-radius:20px;background:none;touch-action:none;cursor:grab}
 .pc{display:grid;pointer-events:none;animation:pin .45s cubic-bezier(.3,1.6,.5,1) backwards}
 @keyframes pin{from{transform:translateY(40px) scale(.3);opacity:0}}
-.pc .cell{width:24px;height:24px;padding:.75px}
+.pc .cell{width:24px;height:24px;padding:.45px}
 .slot.dragging .pc{visibility:hidden}
 #float{position:fixed;left:0;top:0;z-index:50;pointer-events:none;display:grid;transform-origin:0 0;filter:drop-shadow(0 12px 12px #0007);will-change:transform}
 #float .cell{width:var(--cs);height:var(--cs);padding:var(--pad)}
@@ -251,7 +252,7 @@ body[data-skin=glass] #tut{background:var(--sht);box-shadow:0 10px 30px #0003}
 #tut span{display:block;font-size:16px;color:var(--ink2);margin-top:3px}
 #tuSkip{position:absolute;right:12px;top:10px;padding:3px 12px;border-radius:99px;background:var(--chip);font:700 14px/1.4 var(--f);color:var(--ink)}
 #tuSkip:active{transform:scale(.94)}
-#board .cell.tgap::after{content:'';position:absolute;inset:2px;border-radius:15%;border:2.5px dashed var(--ink);opacity:.8;animation:tgap .8s ease-in-out infinite alternate;pointer-events:none}
+#board .cell.tgap::after{content:'';position:absolute;inset:calc(var(--u,.4px)*3) calc(var(--u,.4px)*4) calc(var(--u,.4px)*4) calc(var(--u,.4px)*3);border-radius:15%;border:2.5px dashed var(--ink);opacity:.8;animation:tgap .8s ease-in-out infinite alternate;pointer-events:none}
 @keyframes tgap{to{opacity:.25}}
 #thint{position:fixed;left:0;top:0;z-index:49;pointer-events:none;opacity:0}
 #thint .pc0{display:grid;opacity:.6}
@@ -265,10 +266,10 @@ body[data-skin=glass] #tut{background:var(--sht);box-shadow:0 10px 30px #0003}
 .b::before,.b::after{content:'';position:absolute;pointer-events:none}
 /* gem: a cut stone with four bevelled sides (light top/left, dark right/bottom) around a flat face.
    Drawn with gradients in percentages so it looks the same on the board, in the tray and while dragging */
-body[data-skin=candy] .b,body[data-skin=photo] .b,body[data-skin=color] .b,body[data-skin=mosaic] .b,body[data-skin=duo] .b,.pv .b.k-candy,.pv .b.k-photo{border:0;border-radius:5%;background:conic-gradient(from -45deg,color-mix(in srgb,var(--c),#fff 50%) 0 90deg,color-mix(in srgb,var(--c),#000 20%) 0 180deg,color-mix(in srgb,var(--c),#000 42%) 0 270deg,color-mix(in srgb,var(--c),#fff 22%) 0);box-shadow:0 2px 3px #0009}
+body[data-skin=candy] .b,body[data-skin=photo] .b,body[data-skin=color] .b,body[data-skin=mosaic] .b,body[data-skin=duo] .b,.pv .b.k-candy,.pv .b.k-photo{border:0;border-radius:5%;background:conic-gradient(from -45deg,color-mix(in srgb,var(--c),#fff 50%) 0 90deg,color-mix(in srgb,var(--c),#000 20%) 0 180deg,color-mix(in srgb,var(--c),#000 42%) 0 270deg,color-mix(in srgb,var(--c),#fff 22%) 0);box-shadow:0 0 2px #0009} /* shadow all round, not downwards: the gaps across and down look the same */
 body[data-skin=candy] .b::before,body[data-skin=photo] .b::before,body[data-skin=color] .b::before,body[data-skin=mosaic] .b::before,body[data-skin=duo] .b::before,.pv .b.k-candy::before,.pv .b.k-photo::before{inset:16%;border-radius:2%;background:linear-gradient(135deg,color-mix(in srgb,var(--c),#fff 18%),var(--c) 55%,color-mix(in srgb,var(--c),#000 10%));border:0;box-shadow:none}
 body[data-skin=candy] .b::after,body[data-skin=photo] .b::after,body[data-skin=color] .b::after,body[data-skin=mosaic] .b::after,body[data-skin=duo] .b::after,.pv .b.k-candy::after,.pv .b.k-photo::after{content:none}
-body[data-skin=pastel] .b,.pv .b.k-pastel{border:0;border-radius:15%;background:linear-gradient(color-mix(in srgb,var(--c),#fff 18%),var(--c));box-shadow:inset 0 -5px 0 color-mix(in srgb,var(--c),#000 14%),0 2px 0 color-mix(in srgb,var(--c),#000 25%)}
+body[data-skin=pastel] .b,.pv .b.k-pastel{border:0;border-radius:15%;background:linear-gradient(color-mix(in srgb,var(--c),#fff 18%),var(--c));box-shadow:inset 0 -5px 0 color-mix(in srgb,var(--c),#000 14%),0 0 1.5px color-mix(in srgb,var(--c),#000 25%)}
 body[data-skin=pastel] .b::after,.pv .b.k-pastel::after{inset:22%;border-radius:20%;background:none;border:2.5px solid #ffffffa8;box-shadow:none}
 body[data-skin=pastel] .b::before,.pv .b.k-pastel::before{content:'';inset:10% 70% 70% 12%;border-radius:50%;background:#ffffffd8;border:0;box-shadow:none}
 body[data-skin=neon] .b,.pv .b.k-neon{border:2.5px solid var(--c);border-radius:10%;background:color-mix(in srgb,var(--c),#000 78%);box-shadow:0 0 8px var(--c),inset 0 0 10px color-mix(in srgb,var(--c),transparent 30%)}
@@ -543,10 +544,10 @@ body.vmode .vlnk input,body.vmode .vlnk>button{height:38px}
 
 /* photo blocks: the player's photo spread over the 8x8 board, one slice per cell */
 body[data-skin=mosaic]{--bg1:#121733;--bg2:#2d3c8f;--bg3:#1d2763;--ink:#fff;--ink2:#c3ccff;--acc:#ffd21f;--fr1:#3a4796;--fr2:#222b66;--fre:#0e1330;--bd:#151b40;--gl:#ffffff12;--pn1:#33408c;--pn2:#1f2760;--pnb:#6b7de0;--chip:#ffffff1c;--m1:#7cc4ff;--lo:#fff}
-body[data-skin=mosaic] #board .b,body[data-skin=duo] #board .b{border-radius:7%;background:var(--psq,var(--c)) calc(var(--k)*-48px - 1px) calc(var(--r)*-48px - 1px)/384px 384px no-repeat;box-shadow:inset 0 0 0 1px #ffffff48,inset 0 3px 1px #ffffff55,inset 0 -3px 2px #0000007a,0 2px 3px #0009}
+body[data-skin=mosaic] #board .b,body[data-skin=duo] #board .b{border-radius:7%;background:var(--psq,var(--c)) calc(var(--k)*-48px - var(--u,.4px)) calc(var(--r)*-48px - var(--u,.4px))/384px 384px no-repeat;box-shadow:inset 0 0 0 1px #ffffff48,inset 0 3px 1px #ffffff55,inset 0 -3px 2px #0000007a,0 0 2px #0009}
 body[data-skin=mosaic] #board .b::before,body[data-skin=duo] #board .b::before{content:none}
 /* photo + blocks: each block shows exactly the part of the wallpaper photo behind it (same size and place), so the board looks cut out of the picture */
-body[data-skin=duo] #board.dfit .b{background:var(--pfull) calc(var(--dx) - var(--k)*48px - 1px) calc(var(--dy) - var(--r)*48px - 1px)/var(--dw) var(--dh) no-repeat}
+body[data-skin=duo] #board.dfit .b{background:var(--pfull) calc(var(--dx) - var(--k)*48px - var(--u,.4px)) calc(var(--dy) - var(--r)*48px - var(--u,.4px))/var(--dw) var(--dh) no-repeat}
 body[data-skin=mosaic] #board .b::after,body[data-skin=duo] #board .b::after{content:'';inset:0;border-radius:inherit;background:linear-gradient(140deg,#ffffff45,#ffffff00 38%);border:0;box-shadow:none}
 .lights{display:none;position:absolute;inset:4px;pointer-events:none}
 body[data-skin=mosaic] .lights,body[data-skin=duo] .lights{display:block}
@@ -689,7 +690,7 @@ body[data-skin=glass] .menu .big small{color:var(--ink2);opacity:1}
 body[data-skin=glass] .sheet .big{background:var(--b2);color:var(--bt);border-radius:99px;box-shadow:inset 0 1px 0 #ffffff5e,0 6px 18px color-mix(in srgb,var(--b2),transparent 62%)}
 /* glass blocks: little app-icon tiles with a glossy rim */
 /* blocks: see-through tinted glass. The wallpaper shows through, with a bright rim and a shine on the top half (a bit less see-through in light mode, so pale colours stay clear) */
-body[data-skin=glass] .b,.pv .b.k-glass{border:0;border-radius:16%;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 88%,transparent),color-mix(in srgb,var(--c) 64%,transparent));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c),#fff 60%),0 2px 5px color-mix(in srgb,var(--c) 40%,transparent)}
+body[data-skin=glass] .b,.pv .b.k-glass{border:0;border-radius:16%;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 88%,transparent),color-mix(in srgb,var(--c) 64%,transparent));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c),#fff 60%),0 0 4px color-mix(in srgb,var(--c) 40%,transparent)}
 body[data-skin=glass][data-dark="1"] .b{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 78%,transparent),color-mix(in srgb,var(--c) 52%,transparent))}
 body[data-skin=glass] .b::before,.pv .b.k-glass::before{content:'';inset:0;border-radius:inherit;border:0;background:linear-gradient(#ffffff8c,#fff0 55%);box-shadow:none}
 body[data-skin=glass][data-dark="1"] .b::before{background:linear-gradient(#ffffff59,#fff0 55%)}
@@ -1130,7 +1131,17 @@ const starsFor=(n,L)=>n<=L.par?3:n<=Math.ceil(L.par*1.5)?2:1;
 let SC=1;
 const cv=$('fx'),cx=cv.getContext('2d');
 /* line the photo up on the blocks with the wallpaper: the wallpaper covers the whole screen, centred */
+/* every edge of every block on a screen pixel: without this the left and right edges of the blocks fall between pixels and blur,
+   and the gaps down the board look wider than the gaps across. The stage moves by less than a pixel so the board starts on a pixel
+   (a cell is already a whole number of pixels, see fit). Waits for the screen's slide-in to end. */
+function snapBoard(){
+ const st=$('stage'),b=$('board'),pl=$('play');if(!b||b.offsetParent===null||(pl.getAnimations&&pl.getAnimations().length))return;
+ const dpr=devicePixelRatio||1,r=b.getBoundingClientRect(),dx=Math.round(r.left*dpr)/dpr-r.left,dy=Math.round(r.top*dpr)/dpr-r.top;
+ if(Math.abs(dx)>.002)st.style.left=(parseFloat(st.style.left)||0)+dx+'px';
+ if(Math.abs(dy)>.002)st.style.top=(parseFloat(st.style.top)||0)+dy+'px';
+}
 function duoFit(){
+ snapBoard();
  const b=$('board'),st=$('stage');if(!b)return;
  if(SET.skin!=='duo'||mono()||!PIW||!PHOTO||b.offsetParent===null){b.classList.remove('dfit');return}
  let x=0,y=0,e=b;while(e&&e!==st){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent;if(e&&e!==st){x+=e.clientLeft;y+=e.clientTop}}
@@ -1163,7 +1174,7 @@ function fit(){
  const[sat,sab]=safeBox();
  const w=$('app').clientWidth||innerWidth,H=$('app').clientHeight||innerHeight;
  const h=H-sat-sab,vm=vmode(),vh=vm?Math.round(Math.min(w*9/16,h*.42)):0;
- SC=Math.min(w/BW,(h-vh)/(vm?VBH:BH));$('app').style.setProperty('--vh',vh+'px');$('app').style.setProperty('--sat',sat+'px');
+ const dpr=devicePixelRatio||1;SC=Math.min(w/BW,(h-vh)/(vm?VBH:BH));SC=Math.max(1,Math.floor(48*SC*dpr))/(48*dpr);$('board').style.setProperty('--u',1/(SC*dpr)+'px');$('app').style.setProperty('--vh',vh+'px');$('app').style.setProperty('--sat',sat+'px');
  const st=$('stage');st.style.transform=`scale(${SC})`;st.style.left=(w-BW*SC)/2+'px';st.style.top=sat+vh+'px';st.style.height=(h-vh)/SC+'px';
  const d=Math.min(2,devicePixelRatio||1);cv.width=w*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);wpApply();duoFit();if(VID.yt)vFb();
 }
@@ -1785,7 +1796,7 @@ function tutHint(){
  const p=S.tray[1],sl=$('tray').children[1];if(!p||!sl)return;
  const br=$('board').getBoundingClientRect(),cs=br.width/N,r=sl.getBoundingClientRect(),[h,w]=sz(SH[p.s]),W=w*cs,H=h*cs;
  const e=$('thint');e.innerHTML=`<div class="pc0" style="grid-template-columns:repeat(${w},${cs}px)">${pieceHTML(p)}</div><i class="tip"></i>`;
- e.style.setProperty('--cs',cs+'px');e.style.setProperty('--pad',1*SC+'px');e.hidden=false;
+ e.style.setProperty('--cs',cs+'px');e.style.setProperty('--pad',.6*SC+'px');e.hidden=false;
  const lift=H/2+cs*2.1,ts=40*SC;e.querySelector('.tip').style.cssText=`width:${ts}px;height:${ts}px;left:${W/2-ts/2}px;top:${H/2+lift-ts/2}px`;
  const sx=r.left+r.width/2-W/2,sy=r.top+r.height/2-H/2-lift,ex=br.left+3*cs,ey=br.top+3*cs;
  const A=(x,y,o,k,off)=>({transform:`translate(${x}px,${y}px) scale(${k})`,opacity:o,offset:off,easing:'ease-in-out'});
@@ -1811,7 +1822,7 @@ $('tray').addEventListener('pointerdown',e=>{
  const i=+sl.dataset.i,p=S.tray[i];if(!p)return;
  e.preventDefault();if(flyT)endFly();tutStop();
  const sh=SH[p.s],[h,w]=sz(sh),br=$('board').getBoundingClientRect(),cs=br.width/N,pc=sl.querySelector('.pc').getBoundingClientRect();
- const f=$('float');f.style.transition='none';f.innerHTML=pieceHTML(p);f.style.gridTemplateColumns=`repeat(${w},${cs}px)`;f.style.setProperty('--cs',cs+'px');f.style.setProperty('--pad',1*SC+'px');f.hidden=false;
+ const f=$('float');f.style.transition='none';f.innerHTML=pieceHTML(p);f.style.gridTemplateColumns=`repeat(${w},${cs}px)`;f.style.setProperty('--cs',cs+'px');f.style.setProperty('--pad',.6*SC+'px');f.hidden=false;
  sl.classList.add('dragging');
  const W=w*cs,H=h*cs,touch=e.pointerType!=='mouse';
  D={i,sl,id:e.pointerId,x:e.clientX,y:e.clientY,W,H,cs,br,key:null,L:null,T:null,
@@ -2128,12 +2139,29 @@ document.addEventListener('keydown',e=>{if(e.target.id==='vlnk'&&e.key==='Enter'
 document.addEventListener('keydown',e=>{if(e.target.id==='vnl'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();vNGo()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='vll'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();vLsAddLink(e.target.value)}});
 document.addEventListener('input',e=>{if(e.target.id==='vll')VID.lsTxt=e.target.value});
+/* "Open link" for a short link (b23.tv, vt.tiktok.com…): on iPhone a normal tap opens the site's app, where the full link can't be copied.
+   x-safari-https:// (iOS 17+) opens it in Safari itself, as if typed in the address bar, so the full link shows there to copy.
+   If Safari did not take over (older iOS), the link opens the usual way.
+   Android: an intent:// link names the browser itself (Chrome, or Samsung Internet when that is the one in use), so the site's app
+   does not take the link; if that browser is missing, it falls back to the plain link. */
+document.addEventListener('click',e=>{
+ const a=e.target.closest&&e.target.closest('a.vopen');if(!a)return;
+ const u=a.getAttribute('href')||'',ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const and=/Android/i.test(navigator.userAgent);
+ if(!(ios||and)||!/^https?:\/\//i.test(u))return;
+ e.preventDefault();
+ if(and){const pk=/SamsungBrowser/i.test(navigator.userAgent)?'com.sec.android.app.sbrowser':'com.android.chrome',m=u.match(/^(https?):\/\/(.*)$/i);
+  location.href=`intent://${m[2]}#Intent;scheme=${m[1].toLowerCase()};package=${pk};S.browser_fallback_url=${encodeURIComponent(u)};end`;return}let gone=false;const h=()=>{if(document.hidden)gone=true};document.addEventListener('visibilitychange',h);
+ location.href='x-safari-'+u;
+ setTimeout(()=>{document.removeEventListener('visibilitychange',h);if(!gone&&!document.hidden)window.open(u,'_blank','noopener')},1500);
+},true);
 $('vpf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';const o=VID.addOnly;VID.addOnly=0;if(f)o?vLsAddFile(f):vUse(f)});
 $('phf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)usePhoto(f)});
 $('mpf').addEventListener('change',e=>{const f=[...(e.target.files||[])];e.target.value='';if(f.length)myUse(f)});
 myInit();
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(CE){cropBack();return}const p=openPop();if(p){popm(null);p.parentNode.querySelector('.lbtn')?.focus({preventScroll:true})}else if($('modal').querySelector('.set,.vlsh'))closeModal();});
 addEventListener('resize',fit);
+$('play').addEventListener('animationend',e=>{if(e.target===$('play'))duoFit()});
 new ResizeObserver(()=>fit()).observe($('app'));
 /* iOS can change the notch size (env safe-area) without a resize: watch it, and lay out again when the app comes back to the front */
 new ResizeObserver(()=>fit()).observe($('sap'),{box:'border-box'});
