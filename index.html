@@ -836,16 +836,16 @@ Object.entries({
 }).forEach(([l,[a,b,c,d,e,f,g,h,i,j]])=>{Object.assign(T[l],{sk_video:a,myvid:b,pickV:c,vidErr:d,vidTmp:e,vPlay:f,vSpeed:g,vMute:h,vFit:i,vExit:j})});
 /* a video from a link */
 Object.entries({
- en:['YouTube, TikTok, Bilibili…','Play this link','Use the full link of a public video on YouTube, TikTok, Bilibili, Vimeo or Dailymotion, or a direct link to an .mp4 file'],
- vi:['YouTube, TikTok, Bilibili…','Phát link này','Hãy dùng link đầy đủ của video công khai trên YouTube, TikTok, Bilibili, Vimeo, Dailymotion hoặc link thẳng tới file .mp4'],
- es:['YouTube, TikTok, Bilibili…','Reproducir este enlace','Usa el enlace completo de un vídeo público de YouTube, TikTok, Bilibili, Vimeo o Dailymotion, o directo a un archivo .mp4'],
- pt:['YouTube, TikTok, Bilibili…','Reproduzir este link','Use o link completo de um vídeo público do YouTube, TikTok, Bilibili, Vimeo ou Dailymotion, ou direto para um arquivo .mp4'],
- fr:['YouTube, TikTok, Bilibili…','Lire ce lien','Utilise le lien complet d’une vidéo publique YouTube, TikTok, Bilibili, Vimeo ou Dailymotion, ou un lien direct vers un fichier .mp4'],
- de:['YouTube, TikTok, Bilibili…','Diesen Link abspielen','Nutze den vollständigen Link eines öffentlichen Videos auf YouTube, TikTok, Bilibili, Vimeo oder Dailymotion oder einen direkten Link zu einer .mp4-Datei'],
- id:['YouTube, TikTok, Bilibili…','Putar link ini','Pakai link lengkap video publik di YouTube, TikTok, Bilibili, Vimeo atau Dailymotion, atau link langsung ke file .mp4'],
- ja:['YouTube, TikTok, Bilibili…','このリンクを再生','YouTube・TikTok・Bilibili・Vimeo・Dailymotionの公開動画の完全なリンク、または.mp4ファイルへの直接リンクを使ってください'],
- ko:['YouTube, TikTok, Bilibili…','이 링크 재생','YouTube·TikTok·Bilibili·Vimeo·Dailymotion 공개 동영상의 전체 링크나 .mp4 파일 직접 링크를 사용하세요'],
- zh:['YouTube, TikTok, Bilibili…','播放这个链接','请使用 YouTube、TikTok、哔哩哔哩、Vimeo 或 Dailymotion 公开视频的完整链接，或 .mp4 文件的直接链接']
+ en:['YouTube, TikTok, Bilibili…','Play this link','Use the full link of a public video on YouTube, TikTok, Facebook, Bilibili, Vimeo or Dailymotion, or a direct link to an .mp4 file'],
+ vi:['YouTube, TikTok, Bilibili…','Phát link này','Hãy dùng link đầy đủ của video công khai trên YouTube, TikTok, Facebook, Bilibili, Vimeo, Dailymotion hoặc link thẳng tới file .mp4'],
+ es:['YouTube, TikTok, Bilibili…','Reproducir este enlace','Usa el enlace completo de un vídeo público de YouTube, TikTok, Facebook, Bilibili, Vimeo o Dailymotion, o directo a un archivo .mp4'],
+ pt:['YouTube, TikTok, Bilibili…','Reproduzir este link','Use o link completo de um vídeo público do YouTube, TikTok, Facebook, Bilibili, Vimeo ou Dailymotion, ou direto para um arquivo .mp4'],
+ fr:['YouTube, TikTok, Bilibili…','Lire ce lien','Utilise le lien complet d’une vidéo publique YouTube, TikTok, Facebook, Bilibili, Vimeo ou Dailymotion, ou un lien direct vers un fichier .mp4'],
+ de:['YouTube, TikTok, Bilibili…','Diesen Link abspielen','Nutze den vollständigen Link eines öffentlichen Videos auf YouTube, TikTok, Facebook, Bilibili, Vimeo oder Dailymotion oder einen direkten Link zu einer .mp4-Datei'],
+ id:['YouTube, TikTok, Bilibili…','Putar link ini','Pakai link lengkap video publik di YouTube, TikTok, Facebook, Bilibili, Vimeo atau Dailymotion, atau link langsung ke file .mp4'],
+ ja:['YouTube, TikTok, Bilibili…','このリンクを再生','YouTube・TikTok・Facebook・Bilibili・Vimeo・Dailymotionの公開動画の完全なリンク、または.mp4ファイルへの直接リンクを使ってください'],
+ ko:['YouTube, TikTok, Bilibili…','이 링크 재생','YouTube·TikTok·Facebook·Bilibili·Vimeo·Dailymotion 공개 동영상의 전체 링크나 .mp4 파일 직접 링크를 사용하세요'],
+ zh:['YouTube, TikTok, Bilibili…','播放这个链接','请使用 YouTube、TikTok、Facebook、哔哩哔哩、Vimeo 或 Dailymotion 公开视频的完整链接，或 .mp4 文件的直接链接']
 }).forEach(([l,[a,b,c]])=>{Object.assign(T[l],{lnkH:a,lnkP:b,lnkErr:c})});
 Object.entries({en:'Glass',vi:'Kính',es:'Cristal',pt:'Vidro',fr:'Verre',de:'Glas',id:'Kaca',ja:'ガラス',ko:'글래스',zh:'玻璃'}).forEach(([l,v])=>{T[l].sk_glass=v});
 Object.entries({en:'Snow',vi:'Tuyết',es:'Nieve',pt:'Neve',fr:'Neige',de:'Schnee',id:'Salju',ja:'雪',ko:'눈',zh:'雪'}).forEach(([l,v])=>{T[l].sk_snow=v});
@@ -1082,7 +1082,7 @@ function fit(){
  const h=H-sat-sab,vm=vmode(),vh=vm?Math.round(Math.min(w*9/16,h*.42)):0;
  SC=Math.min(w/BW,(h-vh)/(vm?VBH:BH));$('app').style.setProperty('--vh',vh+'px');$('app').style.setProperty('--sat',sat+'px');
  const st=$('stage');st.style.transform=`scale(${SC})`;st.style.left=(w-BW*SC)/2+'px';st.style.top=sat+vh+'px';st.style.height=(h-vh)/SC+'px';
- const d=Math.min(2,devicePixelRatio||1);cv.width=w*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);wpApply();duoFit();
+ const d=Math.min(2,devicePixelRatio||1);cv.width=w*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);wpApply();duoFit();if(VID.yt)vFb();
 }
 
 /* ---------- sound ---------- */
@@ -2090,6 +2090,14 @@ function vParse(x){
   const id=h==='dai.ly'?p.split('/')[1]:(p.match(/\/(?:embed\/)?video\/([a-z\d]+)/i)||[])[1];if(!/^[a-z\d]{5,}$/i.test(id||''))return null;
   return{emb:`https://www.dailymotion.com/embed/video/${id}?autoplay=1&loop=1`,src:`https://www.dailymotion.com/video/${id}`};
  }
+ /* Facebook: a full video link (…/videos/123, /reel/123, /watch?v=123, video.php?v=123) plays in Facebook's own player,
+    drawn at a fixed size and scaled to the video box (vFb). Share links (/share/v/…, /share/r/…, fb.watch) are short links. */
+ if(h==='fb.watch'||(/(^|\.)facebook\.com$/.test(h)&&/^\/share\/[vr]\//.test(p)))return{short:'fb',src:u.href};
+ if(/(^|\.)facebook\.com$/.test(h)){
+  const v=u.searchParams.get('v'),id=(p.match(/\/(?:videos|reels?)\/(?:[^/]+\/)?(\d{6,})/)||[])[1]||(/^\/(watch|video\.php)/.test(p)&&/^\d{6,}$/.test(v||'')?v:'');
+  if(!id)return null;const tall=/\/reels?\//.test(p),f=tall?`https://www.facebook.com/reel/${id}`:/\/videos\//.test(p)?'https://www.facebook.com'+p.replace(/\/?$/,'/'):`https://www.facebook.com/watch/?v=${id}`,[w,hh]=tall?[267,476]:[560,315];
+  return{emb:`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(f)}&show_text=false&autoplay=true&width=${w}&height=${hh}`,fb:[w,hh],src:f};
+ }
  /* short links from the apps' Share button: the page can't follow them itself, vLink tries to look them up */
  if(h==='vt.tiktok.com'||h==='vm.tiktok.com'||(h==='tiktok.com'&&/^\/t\/\w+/.test(p)))return{short:'tiktok',src:u.href};
  if(h==='b23.tv'||h==='bili2233.cn')return{short:'bili',src:u.href};
@@ -2134,10 +2142,16 @@ function vNav(){
  p.hidden=!(pl||i>0);n.hidden=!(pl||i<L.length-1);p.setAttribute('aria-label',t('vPrev'));n.setAttribute('aria-label',t('vNext'));
 }
 /* the video site's own player (YouTube, Bilibili, TikTok…), there only while the video mode is on */
+/* Facebook draws its player at the size asked for, so it is scaled to fit the video box */
+function vFb(){
+ const f=$('vyt'),l=VID.yt;if(!f||!l||!l.fb)return;const b=$('vbox'),[w,h]=l.fb,W=b.clientWidth,H=b.clientHeight;if(!W||!H)return;const k=Math.min(W/w,H/h);
+ f.style.cssText=`inset:auto;left:${(W-w*k)/2}px;top:${(H-h*k)/2}px;width:${w}px;height:${h}px;transform-origin:0 0;transform:scale(${k})`;
+}
 function vYt(on){
  const b=$('vbox'),l=VID.yt;b.classList.toggle('yt',!!l);if(!on||!l){$('vyt')?.remove();return}if($('vyt'))return;
  const f=document.createElement('iframe');f.id='vyt';f.title='Video';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
- f.src=l.emb;$('vid').after(f);
+ if(l.fb)f.setAttribute('scrolling','no');
+ f.src=l.emb;$('vid').after(f);vFb();
 }
 function vSet(b){if(VID.url)URL.revokeObjectURL(VID.url);$('vyt')?.remove();VID.yt=null;VID.url=URL.createObjectURL(b);const v=$('vid');v.src=VID.url;v.playbackRate=VID.rate;vZoom(1)}
 /* sound is on by default. Browsers refuse sound before the first tap: then it plays silently and the next tap turns the sound on */
