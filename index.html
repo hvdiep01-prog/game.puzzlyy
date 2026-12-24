@@ -49,6 +49,30 @@ body.vmode #vbox{display:block}
 .vx svg{width:20px;height:20px}
 /* + under the X: a new video (from the device when the one playing is from the device, else a box for a new link) */
 .vx.vadd{top:54px}
+/* the video list button: in the control bar for a video from the device, under + for a link (the site's player has no bar of ours) */
+.vx.vls{top:100px;display:none}
+#vbox.yt .vx.vls{display:grid}
+.vx.vls svg{width:21px;height:21px}
+/* the video list (a sheet like Settings): add from the device / paste a link, then the videos kept, tap = play, bin = remove */
+.sheet.vlsh{text-align:left;gap:10px}
+.vla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vla .chip{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;min-height:46px}
+.vla .chip svg{width:20px;height:20px;flex:none}
+.vll{display:grid;gap:6px}
+.vli{display:flex;gap:6px;align-items:center}
+.vlp{flex:1;display:flex;align-items:center;gap:10px;padding:6px;border-radius:14px;background:var(--chip);text-align:left;min-height:56px}
+.vlp:active{transform:scale(.98)}
+.vli.cur .vlp{box-shadow:inset 0 0 0 2.5px var(--acc)}
+.vth{flex:none;width:76px;height:43px;border-radius:9px;background:#000 center/cover no-repeat;display:grid;place-items:center;color:#fff}
+.vth svg{width:22px;height:22px}
+.vlt{display:grid;gap:3px;min-width:0}
+.vlt b{font:800 14px/1.2 var(--f);color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.vlt small{font:700 11.5px/1.1 var(--f);color:var(--ink2);display:flex;align-items:center;gap:5px}
+.vli.cur .vlt small{color:var(--acc)}
+.vlt small svg{width:11px;height:11px;flex:none}
+.vld{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--chip);color:var(--ink2)}
+.vld svg{width:20px;height:20px}
+.vlsh .sm{text-align:center}
 .vx.vadd svg{width:22px;height:22px}
 /* the box for a new link, over the video between ‹ › and X / + */
 .vnew{position:absolute;left:54px;right:54px;top:8px;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;padding:6px;border-radius:16px;background:#000000d0;box-shadow:inset 0 0 0 1.5px #ffffff40;color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -710,6 +734,8 @@ body[data-dark="1"] .skin[data-k=glass]{background:radial-gradient(75% 55% at 12
  <symbol id="v-fit" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v4M15 4h4a1 1 0 0 1 1 1v4M9 20H5a1 1 0 0 1-1-1v-4M15 20h4a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor"/></symbol>
  <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="v-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="4.5" cy="6.5" r="1.7" fill="currentColor"/><circle cx="4.5" cy="12" r="1.7" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1.7" fill="currentColor"/></symbol>
+ <symbol id="v-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></symbol>
  <symbol id="v-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
  <symbol id="v-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="v-dn" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -754,11 +780,12 @@ body[data-dark="1"] .skin[data-k=glass]{background:radial-gradient(75% 55% at 12
   <i id="vcov" aria-hidden="true"></i>
   <button class="vx" data-v="exit" id="vexit"><svg aria-hidden="true"><use href="#v-x"/></svg></button>
   <button class="vx vadd" data-v="add" id="vadd"><svg aria-hidden="true"><use href="#v-plus"/></svg></button>
+  <button class="vx vls" data-v="list" id="vlst2"><svg aria-hidden="true"><use href="#v-list"/></svg></button>
   <div class="vnew" id="vnew" hidden><input type="url" id="vnl" inputmode="url" enterkeyhint="go" autocomplete="off" spellcheck="false"><button data-v="npaste" id="vnp"><svg aria-hidden="true"><use href="#i-paste"/></svg></button><button class="go" data-v="ngo" id="vng"><svg aria-hidden="true"><use href="#i-play"/></svg></button><button data-v="nclose" id="vnc"><svg aria-hidden="true"><use href="#v-x"/></svg></button><p class="vne" id="vne" hidden></p></div>
   <div class="vnav"><button data-v="prev" id="vprev" hidden><svg aria-hidden="true"><use href="#v-up"/></svg></button><button data-v="next" id="vnext" hidden><svg aria-hidden="true"><use href="#v-dn"/></svg></button></div>
   <div class="vct">
    <div class="vsk"><span id="vtc">0:00</span><input type="range" id="vseek" min="0" max="1000" step="1" value="0" aria-label="Seek"><span id="vtd">0:00</span></div>
-   <div class="vbt"><button data-v="back" aria-label="-10 s"><svg aria-hidden="true"><use href="#v-back"/></svg></button><button data-v="play" id="vplay"></button><button data-v="fwd" aria-label="+10 s"><svg aria-hidden="true"><use href="#v-fwd"/></svg></button><button data-v="speed" id="vspd">1×</button><i class="vsp"></i><button data-v="fit" id="vfit" hidden><svg aria-hidden="true"><use href="#v-fit"/></svg></button><button data-v="mute" id="vmute"></button><button data-v="pick" id="vpick"><svg aria-hidden="true"><use href="#i-film"/></svg></button></div>
+   <div class="vbt"><button data-v="back" aria-label="-10 s"><svg aria-hidden="true"><use href="#v-back"/></svg></button><button data-v="play" id="vplay"></button><button data-v="fwd" aria-label="+10 s"><svg aria-hidden="true"><use href="#v-fwd"/></svg></button><button data-v="speed" id="vspd">1×</button><i class="vsp"></i><button data-v="fit" id="vfit" hidden><svg aria-hidden="true"><use href="#v-fit"/></svg></button><button data-v="mute" id="vmute"></button><button data-v="list" id="vlst"><svg aria-hidden="true"><use href="#v-list"/></svg></button></div>
   </div>
  </div>
  <div id="stage">
@@ -842,6 +869,19 @@ Object.entries({
 Object.entries({en:['Previous video','Next video'],vi:['Video trước','Video tiếp'],es:['Vídeo anterior','Vídeo siguiente'],pt:['Vídeo anterior','Próximo vídeo'],fr:['Vidéo précédente','Vidéo suivante'],de:['Vorheriges Video','Nächstes Video'],id:['Video sebelumnya','Video berikutnya'],ja:['前の動画','次の動画'],ko:['이전 동영상','다음 동영상'],zh:['上一个视频','下一个视频']}).forEach(([l,[a,b]])=>{Object.assign(T[l],{vPrev:a,vNext:b})});
 /* + on the video */
 Object.entries({en:'Add video',vi:'Thêm video',es:'Añadir vídeo',pt:'Adicionar vídeo',fr:'Ajouter une vidéo',de:'Video hinzufügen',id:'Tambah video',ja:'動画を追加',ko:'동영상 추가',zh:'添加视频'}).forEach(([l,v])=>{T[l].vAdd=v});
+/* the video list */
+Object.entries({
+ en:['Video list','On this device','Links','From device','Paste link','Remove','No videos yet: add one from your device or paste a link','Playing'],
+ vi:['Danh sách video','Trên máy','Link','Video trên máy','Dán link','Xóa','Chưa có video nào: thêm video trên máy hoặc dán link','Đang phát'],
+ es:['Lista de vídeos','En este dispositivo','Enlaces','Del dispositivo','Pegar enlace','Quitar','Aún no hay vídeos: añade uno del dispositivo o pega un enlace','Reproduciendo'],
+ pt:['Lista de vídeos','Neste aparelho','Links','Do aparelho','Colar link','Remover','Ainda não há vídeos: adicione um do aparelho ou cole um link','Tocando'],
+ fr:['Liste des vidéos','Sur cet appareil','Liens','De l’appareil','Coller un lien','Retirer','Aucune vidéo pour l’instant : ajoute-en une de l’appareil ou colle un lien','En lecture'],
+ de:['Videoliste','Auf diesem Gerät','Links','Vom Gerät','Link einfügen','Entfernen','Noch keine Videos: füge eins vom Gerät hinzu oder füge einen Link ein','Läuft'],
+ id:['Daftar video','Di perangkat ini','Link','Dari perangkat','Tempel link','Hapus','Belum ada video: tambah dari perangkat atau tempel link','Diputar'],
+ ja:['動画リスト','この端末','リンク','端末から','リンクを貼る','削除','まだ動画がありません。端末から追加するかリンクを貼ってください','再生中'],
+ ko:['동영상 목록','이 기기','링크','기기에서','링크 붙여넣기','삭제','아직 동영상이 없어요. 기기에서 추가하거나 링크를 붙여넣으세요','재생 중'],
+ zh:['视频列表','本机','链接','本机视频','粘贴链接','删除','还没有视频：从本机添加或粘贴链接','正在播放']
+}).forEach(([l,[a,b,c,d,e,f,g,h]])=>{Object.assign(T[l],{vLst:a,vOnDev:b,vLinks:c,vAddF:d,vAddL:e,vDel:f,vEmpty:g,vNow:h})});
 /* the button inside the link box: paste a link / clear the box */
 Object.entries({en:['Paste','Clear'],vi:['Dán','Xóa'],es:['Pegar','Borrar'],pt:['Colar','Limpar'],fr:['Coller','Effacer'],de:['Einfügen','Löschen'],id:['Tempel','Hapus'],ja:['貼り付け','消去'],ko:['붙여넣기','지우기'],zh:['粘贴','清除']}).forEach(([l,[a,b]])=>{Object.assign(T[l],{lnkV:a,lnkX:b})});
 /* video theme */
@@ -2054,6 +2094,10 @@ document.addEventListener('click',e=>{
  else if(a==='pick'){pickFor=OWN.includes(k)?k:null;$('phf').click()}
  else if(a==='crop')openCrop();
  else if(a==='pickv')$('vpf').click();
+ else if(a==='vlplay')vLsPlay(b.dataset.t,b.dataset.k);
+ else if(a==='vldel')vLsDel(b.dataset.t,b.dataset.k);
+ else if(a==='vladdf')$('vpf').click();
+ else if(a==='vladdl'){closeModal();vNew(true)}
  else if(a==='vlnk')vLink($('vlnk').value);
  else if(a==='vpaste')vPaste();
  else if(a==='vidon'){if(!SET.vid){SET.vid=1;sv(KS,SET);vApply();openSettings(true)}else if(vmode())vExit()}
@@ -2082,7 +2126,7 @@ $('vpf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0]
 $('phf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)usePhoto(f)});
 $('mpf').addEventListener('change',e=>{const f=[...(e.target.files||[])];e.target.value='';if(f.length)myUse(f)});
 myInit();
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(CE){cropBack();return}const p=openPop();if(p){popm(null);p.parentNode.querySelector('.lbtn')?.focus({preventScroll:true})}else if($('modal').querySelector('.set'))closeModal();});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(CE){cropBack();return}const p=openPop();if(p){popm(null);p.parentNode.querySelector('.lbtn')?.focus({preventScroll:true})}else if($('modal').querySelector('.set,.vlsh'))closeModal();});
 addEventListener('resize',fit);
 new ResizeObserver(()=>fit()).observe($('app'));
 /* iOS can change the notch size (env safe-area) without a resize: watch it, and lay out again when the app comes back to the front */
@@ -2182,16 +2226,65 @@ function vGo(d){
  if(!vmode())return;const l=VID.yt;
  if(l&&l.ytl){$('vyt')?.contentWindow?.postMessage(JSON.stringify({event:'command',func:d>0?'nextVideo':'previousVideo',args:[]}),'*');return}
  if(!SET.vlink){
-  const L=vFl(),j=(SET.vfc?L.indexOf(SET.vfc):-1)+d;if(j<0||j>=L.length)return;const id=L[j];
-  vdo('readonly',st=>st.get(id)).then(r=>{if(!r||!r.blob)throw 0;if(SET.vlink)return;vSet(r.blob);SET.vfc=id;sv(KS,SET);VID.up=VID.wt=0;VID.err=VID.tmp=0;vPlay();vUI();vShow()})
-   .catch(()=>{SET.vfl=vFl().filter(k=>k!==id);sv(KS,SET);vNav()});
-  return;
+  const L=vFl(),j=(SET.vfc?L.indexOf(SET.vfc):-1)+d;if(j<0||j>=L.length)return;
+  vDev(L[j]);return;
  }
  const L=vList(),j=(SET.vlink?L.indexOf(SET.vlink):-1)+d;if(j<0||j>=L.length)return;
  vLink(L[j],true);
 }
 /* videos from the device: up to 10 kept in this browser (IndexedDB), newest first; ‹ › and a swipe go through them like the links */
 const VFMAX=10,vFl=()=>Array.isArray(SET.vfl)?SET.vfl:(SET.vfl=[]);
+/* play a video kept on the device (also from a link back to a device video) */
+function vDev(id){
+ return vdo('readonly',st=>st.get(id)).then(r=>{
+  if(!r||!r.blob)throw 0;vNew(false);vSet(r.blob);SET.vlink='';SET.vfc=id;SET.vid=1;sv(KS,SET);VID.up=VID.wt=0;VID.err=VID.tmp=0;
+  vApply();vPlay();vUI();vShow();vLsRe();
+ }).catch(()=>{SET.vfl=vFl().filter(k=>k!==id);sv(KS,SET);vNav();vLsRe()});
+}
+/* the video list: every video added (device and links), tap to play, bin to remove, and the two ways to add one */
+async function vLs(re){
+ if(!re&&S&&SCR==='play'&&S.phase==='play'){S.phase='paused';stopTimer();pausedBySet=true;if(D)cancelDrag()}
+ let recs=[];try{recs=await vdo('readonly',st=>st.getAll())||[]}catch(e){}
+ if(re&&!$('modal').querySelector('.vlsh'))return;
+ const nm={};recs.forEach(r=>{if(r&&r.id!=null)nm[r.id]=r.name||''});
+ const F=vFl().filter(k=>k in nm),L=vList(),TT=SET.vtt&&typeof SET.vtt==='object'?SET.vtt:{};
+ const row=(cur,kind,key,th,title,sub)=>`<div class="vli${cur?' cur':''}"><button class="vlp" data-act="vlplay" data-t="${kind}" data-k="${escH(key)}">${th}<span class="vlt"><b>${escH(title)}</b><small>${cur?ic('i-play')+escH(t('vNow'))+' · ':''}${escH(sub)}</small></span></button><button class="vld" data-act="vldel" data-t="${kind}" data-k="${escH(key)}" aria-label="${escH(t('vDel'))}" title="${escH(t('vDel'))}">${ic('i-trash')}</button></div>`;
+ const dev=F.map(k=>row(vmode()&&!SET.vlink&&SET.vfc===k,'f',k,`<i class="vth">${ic('i-film')}</i>`,nm[k]||t('myvid'),t('vOnDev'))).join('');
+ const lnk=L.map(src=>{
+  let h='';try{h=new URL(src).hostname.replace(/^(www|m)\./,'')}catch(e){}
+  const l=vParse(src),y=l&&l.emb&&(l.emb.match(/youtube\.com\/embed\/([\w-]{11})\?/)||[])[1];
+  const th=y?`<i class="vth" style="background-image:url('https://i.ytimg.com/vi/${y}/mqdefault.jpg')"></i>`:`<i class="vth">${ic('v-link')}</i>`;
+  return row(vmode()&&SET.vlink===src,'l',src,th,TT[src]||src.replace(/^https?:\/\/(www\.)?/,''),h);
+ }).join('');
+ const m=$('modal'),old=m.querySelector('.vlsh'),top=old?old.scrollTop:0;
+ modal(`<div class="sheet vlsh${re?' na':''}" role="dialog" aria-label="${escH(t('vLst'))}"><h2>${ic('v-list')}${t('vLst')}</h2>
+ <div class="vla"><button class="chip" data-act="vladdf">${ic('i-film')}${t('vAddF')}</button><button class="chip" data-act="vladdl">${ic('v-link')}${t('vAddL')}</button></div>
+ ${dev?`<h3>${t('vOnDev')}</h3><div class="vll">${dev}</div>`:''}
+ ${lnk?`<h3>${t('vLinks')}</h3><div class="vll">${lnk}</div>`:''}
+ ${!dev&&!lnk?`<p class="sm">${t('vEmpty')}</p>`:''}
+ <button class="big c" data-act="close">${ic('i-check')}${t('done')}</button></div>`,re);
+ if(re){const x=m.querySelector('.vlsh');if(x)x.scrollTop=top}
+ if(!re)vTitles();
+}
+function vLsRe(){if($('modal').querySelector('.vlsh'))vLs(true)}
+function vLsPlay(kind,key){if(kind==='f')vDev(key);else vLink(key,true).then(vLsRe)}
+function vLsDel(kind,key){
+ if(kind==='f'){SET.vfl=vFl().filter(k=>k!==key);if(SET.vfc===key)SET.vfc='';vdo('readwrite',st=>st.delete(key)).catch(()=>{})}
+ else{SET.vlist=vList().filter(s=>s!==key);if(SET.vtt)delete SET.vtt[key]}
+ sv(KS,SET);vNav();vLsRe();
+}
+/* the titles of the links (YouTube, Vimeo, TikTok say them), fetched once and kept */
+function vTitles(){
+ const L=vList(),TT=SET.vtt&&typeof SET.vtt==='object'?SET.vtt:(SET.vtt={});
+ Object.keys(TT).forEach(k=>{if(!L.includes(k))delete TT[k]});
+ const tf=VID.tf||(VID.tf=new Set());
+ L.filter(s=>!(s in TT)&&!tf.has(s)).forEach(async s=>{
+  tf.add(s);let h='';try{h=new URL(s).hostname}catch(e){return}
+  const api=/youtu/.test(h)?'https://www.youtube.com/oembed?format=json&url=':/vimeo/.test(h)?'https://vimeo.com/api/oembed.json?url=':/tiktok/.test(h)?'https://www.tiktok.com/oembed?url=':'';if(!api)return;
+  try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);const r=await fetch(api+encodeURIComponent(s),{signal:c.signal});clearTimeout(tm);
+   const j=await r.json();if(j&&j.title){TT[s]=String(j.title).slice(0,140);sv(KS,SET);vLsRe()}}catch(e){}
+ });
+}
 /* + on the video: the video playing is from the device → choose another one from the device; it is a link → a box for a new link */
 function vAdd(){if(SET.vlink)vNew(true);else $('vpf').click()}
 function vNew(on){
@@ -2272,6 +2365,7 @@ async function vUse(f){
   const old=vFl().filter(k=>k!==id),drop=old.slice(VFMAX-1);SET.vfl=[id,...old.slice(0,VFMAX-1)];if(!SET.vlink)SET.vfc=id;sv(KS,SET);vNav();
   if(drop.length)vdo('readwrite',st=>{drop.forEach(k=>st.delete(k))}).catch(()=>{});
  }catch(e){VID.tmp=1;refreshSet()}
+ vLsRe();
 }
 /* X on the video: video mode off (the theme stays as it is; the video stays saved and the Video card brings it back) */
 function vExit(){vNew(false);SET.vid=0;sv(KS,SET);$('vbox').classList.remove('show');vApply();refreshSet()}
@@ -2282,7 +2376,7 @@ function vUI(){
  pb.innerHTML=ic(v.paused?'i-play':'v-pause');pb.setAttribute('aria-label',t('vPlay'));
  $('vmute').innerHTML=ic(v.muted?'v-mute':'v-vol');$('vmute').setAttribute('aria-label',t('vMute'));
  $('vspd').textContent=String(VID.rate).replace(/^0/,'')+'×';$('vspd').setAttribute('aria-label',t('vSpeed'));
- $('vfit').hidden=VID.z<=1.01;$('vfit').setAttribute('aria-label',t('vFit'));$('vexit').setAttribute('aria-label',t('vExit'));$('vadd').setAttribute('aria-label',t('vAdd'));$('vadd').title=t('vAdd');$('vpick').setAttribute('aria-label',t('pickV'));
+ $('vfit').hidden=VID.z<=1.01;$('vfit').setAttribute('aria-label',t('vFit'));$('vexit').setAttribute('aria-label',t('vExit'));$('vadd').setAttribute('aria-label',t('vAdd'));$('vadd').title=t('vAdd');['vlst','vlst2'].forEach(k=>{$(k).setAttribute('aria-label',t('vLst'));$(k).title=t('vLst')});
  if(v.paused&&!VID.yt)$('vbox').classList.add('show');
  vNav();
 }
@@ -2317,6 +2411,7 @@ function vInit(){
   else if(k==='pick')$('vpf').click();
   else if(k==='exit')return vExit();
   else if(k==='add')return vAdd();
+  else if(k==='list')return vLs();
   else if(k==='npaste')return vNPaste();
   else if(k==='ngo')return vNGo();
   else if(k==='nclose')return vNew(false);
