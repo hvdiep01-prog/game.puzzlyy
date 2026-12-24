@@ -47,6 +47,19 @@ body.vmode #vbox{display:block}
 #vbox.show .vct{opacity:1;pointer-events:auto}
 .vx{position:absolute;top:8px;right:8px;z-index:2;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#000000a0;box-shadow:inset 0 0 0 1.5px #ffffff50;opacity:0;pointer-events:none;transition:opacity .25s}
 .vx svg{width:20px;height:20px}
+/* + under the X: a new video (from the device when the one playing is from the device, else a box for a new link) */
+.vx.vadd{top:54px}
+.vx.vadd svg{width:22px;height:22px}
+/* the box for a new link, over the video between ‹ › and X / + */
+.vnew{position:absolute;left:54px;right:54px;top:8px;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;padding:6px;border-radius:16px;background:#000000d0;box-shadow:inset 0 0 0 1.5px #ffffff40;color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.vnew input{width:100%;height:38px;margin:0;padding:0 10px;border:0;border-radius:12px;font:700 16px/1 var(--f);color:#fff;background:#ffffff22;user-select:text;-webkit-user-select:text;touch-action:auto}
+.vnew input::placeholder{color:#ffffffa0}
+.vnew input:focus{outline:2px solid var(--acc)}
+.vnew button{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;background:#ffffff24}
+.vnew button:active{transform:scale(.9)}
+.vnew button svg{width:20px;height:20px}
+.vnew .go{background:var(--acc);color:#1a1030}
+.vne{grid-column:1/-1;margin:0;font:700 12px/1.3 var(--f);color:#ff9a9a}
 #vbox.show .vx{opacity:1;pointer-events:auto}
 /* ▲▼ previous / next video, on the left edge (the sites' players keep their own buttons on the right and at the bottom) */
 .vnav{position:absolute;left:8px;top:50%;translate:0 -50%;z-index:2;display:grid;gap:10px;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -697,6 +710,7 @@ body[data-dark="1"] .skin[data-k=glass]{background:radial-gradient(75% 55% at 12
  <symbol id="v-fit" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v4M15 4h4a1 1 0 0 1 1 1v4M9 20H5a1 1 0 0 1-1-1v-4M15 20h4a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor"/></symbol>
  <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="v-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
  <symbol id="v-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="v-dn" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="i-paste" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="17" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="8.5" y="2.5" width="7" height="4" rx="1.4" fill="currentColor"/><path d="M9 12h6M9 16h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
@@ -739,6 +753,8 @@ body[data-dark="1"] .skin[data-k=glass]{background:radial-gradient(75% 55% at 12
   <video id="vid" playsinline webkit-playsinline loop preload="auto"></video>
   <i id="vcov" aria-hidden="true"></i>
   <button class="vx" data-v="exit" id="vexit"><svg aria-hidden="true"><use href="#v-x"/></svg></button>
+  <button class="vx vadd" data-v="add" id="vadd"><svg aria-hidden="true"><use href="#v-plus"/></svg></button>
+  <div class="vnew" id="vnew" hidden><input type="url" id="vnl" inputmode="url" enterkeyhint="go" autocomplete="off" spellcheck="false"><button data-v="npaste" id="vnp"><svg aria-hidden="true"><use href="#i-paste"/></svg></button><button class="go" data-v="ngo" id="vng"><svg aria-hidden="true"><use href="#i-play"/></svg></button><button data-v="nclose" id="vnc"><svg aria-hidden="true"><use href="#v-x"/></svg></button><p class="vne" id="vne" hidden></p></div>
   <div class="vnav"><button data-v="prev" id="vprev" hidden><svg aria-hidden="true"><use href="#v-up"/></svg></button><button data-v="next" id="vnext" hidden><svg aria-hidden="true"><use href="#v-dn"/></svg></button></div>
   <div class="vct">
    <div class="vsk"><span id="vtc">0:00</span><input type="range" id="vseek" min="0" max="1000" step="1" value="0" aria-label="Seek"><span id="vtd">0:00</span></div>
@@ -824,6 +840,8 @@ Object.entries({
 }).forEach(([l,[a,b]])=>{Object.assign(T[l],{lnkShort:a,lnkOpen:b})});
 /* ▲▼ on the video: previous / next video */
 Object.entries({en:['Previous video','Next video'],vi:['Video trước','Video tiếp'],es:['Vídeo anterior','Vídeo siguiente'],pt:['Vídeo anterior','Próximo vídeo'],fr:['Vidéo précédente','Vidéo suivante'],de:['Vorheriges Video','Nächstes Video'],id:['Video sebelumnya','Video berikutnya'],ja:['前の動画','次の動画'],ko:['이전 동영상','다음 동영상'],zh:['上一个视频','下一个视频']}).forEach(([l,[a,b]])=>{Object.assign(T[l],{vPrev:a,vNext:b})});
+/* + on the video */
+Object.entries({en:'Add video',vi:'Thêm video',es:'Añadir vídeo',pt:'Adicionar vídeo',fr:'Ajouter une vidéo',de:'Video hinzufügen',id:'Tambah video',ja:'動画を追加',ko:'동영상 추가',zh:'添加视频'}).forEach(([l,v])=>{T[l].vAdd=v});
 /* the button inside the link box: paste a link / clear the box */
 Object.entries({en:['Paste','Clear'],vi:['Dán','Xóa'],es:['Pegar','Borrar'],pt:['Colar','Limpar'],fr:['Coller','Effacer'],de:['Einfügen','Löschen'],id:['Tempel','Hapus'],ja:['貼り付け','消去'],ko:['붙여넣기','지우기'],zh:['粘贴','清除']}).forEach(([l,[a,b]])=>{Object.assign(T[l],{lnkV:a,lnkX:b})});
 /* video theme */
@@ -2059,6 +2077,7 @@ async function vPaste(){
  if(s){i.value=s;vLink(s)}else i.focus(); /* clipboard empty or not allowed: the box is ready for a long-press paste */
 }
 document.addEventListener('keydown',e=>{if(e.target.id==='vlnk'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();vLink(e.target.value)}});
+document.addEventListener('keydown',e=>{if(e.target.id==='vnl'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();vNGo()}});
 $('vpf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)vUse(f)});
 $('phf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)usePhoto(f)});
 $('mpf').addEventListener('change',e=>{const f=[...(e.target.files||[])];e.target.value='';if(f.length)myUse(f)});
@@ -2072,7 +2091,7 @@ new ResizeObserver(()=>fit()).observe($('sap'),{box:'border-box'});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){fit();setTimeout(fit,400)}});
 [300,1000,2500].forEach(ms=>setTimeout(fit,ms));
 /* the keyboard has closed: undo any scroll it caused and lay the game out again */
-addEventListener('focusout',e=>{if(e.target.id==='vlnk')setTimeout(()=>{scrollTo(0,0);fit()},350)});
+addEventListener('focusout',e=>{if(e.target.id==='vlnk'||e.target.id==='vnl')setTimeout(()=>{scrollTo(0,0);fit()},350)});
 addEventListener('pagehide',()=>{save();sv(KS,SET);sv(KP,PRG)});
 document.addEventListener('visibilitychange',()=>{vVis();if(document.hidden){save();if(AC)AC.suspend().catch(()=>{});if(MY.on&&MY.el)MY.el.pause()}else{if(AC)AC.resume().catch(()=>{});if(MY.on&&SET.music)myPlay()}});
 
@@ -2096,7 +2115,7 @@ function vParse(x){
   if(!vok&&!lok)return null;
   const m=(u.searchParams.get('t')||u.searchParams.get('start')||'').match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/)||[];
   const at=(m[1]|0)*3600+(m[2]|0)*60+(m[3]|0),org=/^https?:/.test(location.origin)?'&origin='+encodeURIComponent(location.origin):'';
-  return{emb:`https://www.youtube.com/embed/${vok?id:'videoseries'}?autoplay=1&playsinline=1&rel=0&loop=1&enablejsapi=1${lok?'&list='+list:'&playlist='+id}${at?'&start='+at:''}${org}`,src:u.href,ytl:lok};
+  return{emb:`https://www.youtube.com/embed/${vok?id:'videoseries'}?autoplay=1&mute=0&playsinline=1&rel=0&loop=1&enablejsapi=1${lok?'&list='+list:'&playlist='+id}${at?'&start='+at:''}${org}`,src:u.href,ytl:lok};
  }
  /* the other sites with their own player; short links (b23.tv, vt.tiktok.com) can't be followed from the page, so only full links work */
  const p=u.pathname;let m;
@@ -2104,7 +2123,7 @@ function vParse(x){
   const bv=(p.match(/\/video\/(BV[\w]{10})/i)||[])[1]||(/^BV\w{10}$/i.test(u.searchParams.get('bvid')||'')&&u.searchParams.get('bvid'));
   const av=!bv&&((p.match(/\/video\/av(\d+)/i)||[])[1]||(/^\d+$/.test(u.searchParams.get('aid')||'')&&u.searchParams.get('aid')));
   if(!bv&&!av)return null;const pg=Math.max(1,(u.searchParams.get('p')|0)||(u.searchParams.get('page')|0)||1);
-  return{emb:`https://player.bilibili.com/player.html?${bv?'bvid='+bv:'aid='+av}&page=${pg}&autoplay=1&high_quality=1&danmaku=0`,src:`https://www.bilibili.com/video/${bv||'av'+av}${pg>1?'?p='+pg:''}`};
+  return{emb:`https://player.bilibili.com/player.html?${bv?'bvid='+bv:'aid='+av}&page=${pg}&autoplay=1&muted=0&high_quality=1&danmaku=0`,src:`https://www.bilibili.com/video/${bv||'av'+av}${pg>1?'?p='+pg:''}`};
  }
  if(h==='tiktok.com'){
   const id=(p.match(/\/(?:video|v|embed(?:\/v2)?|player\/v1)\/(\d{8,})/)||[])[1];if(!id)return null;
@@ -2112,11 +2131,11 @@ function vParse(x){
  }
  if(h==='vimeo.com'||h==='player.vimeo.com'){
   if(!(m=p.match(/(?:^|\/)(\d{6,})(?:\/([\da-f]{6,}))?/)))return null;const k=m[2]||u.searchParams.get('h')||'';
-  return{emb:`https://player.vimeo.com/video/${m[1]}?autoplay=1&loop=1${k?'&h='+k:''}`,src:`https://vimeo.com/${m[1]}${k?'/'+k:''}`};
+  return{emb:`https://player.vimeo.com/video/${m[1]}?autoplay=1&muted=0&loop=1${k?'&h='+k:''}`,src:`https://vimeo.com/${m[1]}${k?'/'+k:''}`};
  }
  if(h==='dailymotion.com'||h==='dai.ly'){
   const id=h==='dai.ly'?p.split('/')[1]:(p.match(/\/(?:embed\/)?video\/([a-z\d]+)/i)||[])[1];if(!/^[a-z\d]{5,}$/i.test(id||''))return null;
-  return{emb:`https://www.dailymotion.com/embed/video/${id}?autoplay=1&loop=1`,src:`https://www.dailymotion.com/video/${id}`};
+  return{emb:`https://www.dailymotion.com/embed/video/${id}?autoplay=1&mute=false&loop=1`,src:`https://www.dailymotion.com/video/${id}`};
  }
  /* Facebook: a full video link (…/videos/123, /reel/123, /watch?v=123, video.php?v=123) plays in Facebook's own player,
     drawn at a fixed size and scaled to the video box (vFb). Share links (/share/v/…, /share/r/…, fb.watch) are short links. */
@@ -2162,11 +2181,37 @@ async function vLink(x,keep){
 function vGo(d){
  if(!vmode())return;const l=VID.yt;
  if(l&&l.ytl){$('vyt')?.contentWindow?.postMessage(JSON.stringify({event:'command',func:d>0?'nextVideo':'previousVideo',args:[]}),'*');return}
+ if(!SET.vlink){
+  const L=vFl(),j=(SET.vfc?L.indexOf(SET.vfc):-1)+d;if(j<0||j>=L.length)return;const id=L[j];
+  vdo('readonly',st=>st.get(id)).then(r=>{if(!r||!r.blob)throw 0;if(SET.vlink)return;vSet(r.blob);SET.vfc=id;sv(KS,SET);VID.up=VID.wt=0;VID.err=VID.tmp=0;vPlay();vUI();vShow()})
+   .catch(()=>{SET.vfl=vFl().filter(k=>k!==id);sv(KS,SET);vNav()});
+  return;
+ }
  const L=vList(),j=(SET.vlink?L.indexOf(SET.vlink):-1)+d;if(j<0||j>=L.length)return;
  vLink(L[j],true);
 }
+/* videos from the device: up to 10 kept in this browser (IndexedDB), newest first; ‹ › and a swipe go through them like the links */
+const VFMAX=10,vFl=()=>Array.isArray(SET.vfl)?SET.vfl:(SET.vfl=[]);
+/* + on the video: the video playing is from the device → choose another one from the device; it is a link → a box for a new link */
+function vAdd(){if(SET.vlink)vNew(true);else $('vpf').click()}
+function vNew(on){
+ const n=$('vnew');if(!n)return;n.hidden=!on;$('vne').hidden=true;const i=$('vnl');
+ if(!on){i.blur();return}
+ i.value='';i.placeholder=t('lnkH');i.setAttribute('aria-label',t('lnkH'));
+ [['vnp','lnkV'],['vng','lnkP'],['vnc','cancel']].forEach(([id,k])=>{$(id).setAttribute('aria-label',t(k));$(id).title=t(k)});
+ try{i.focus({preventScroll:true})}catch(e){}
+}
+async function vNGo(){
+ const i=$('vnl'),x=i.value.trim();if(!x){i.focus();return}
+ await vLink(x);
+ const e=$('vne');
+ if(VID.err===3){e.innerHTML=`${escH(t('lnkShort'))} <a class="vopen" href="${escH(VID.short)}" target="_blank" rel="noopener noreferrer">${escH(t('lnkOpen'))}</a>`;e.hidden=false}
+ else if(VID.err===2){e.textContent=t('lnkErr');e.hidden=false}
+ else if(SET.vlink)vNew(false);
+}
+async function vNPaste(){let s='';try{s=(await navigator.clipboard.readText()).trim()}catch(e){}const i=$('vnl');if(s){i.value=s;vNGo()}else i.focus()}
 function vNav(){
- const p=$('vprev'),n=$('vnext');if(!p)return;const L=vList(),i=SET.vlink?L.indexOf(SET.vlink):-1,pl=!!(VID.yt&&VID.yt.ytl);
+ const p=$('vprev'),n=$('vnext');if(!p)return;const dv=!SET.vlink,L=dv?vFl():vList(),cur=dv?SET.vfc:SET.vlink,i=cur?L.indexOf(cur):-1,pl=!!(VID.yt&&VID.yt.ytl);
  p.hidden=!(pl||i>0);n.hidden=!(pl||i<L.length-1);p.setAttribute('aria-label',t('vPrev'));n.setAttribute('aria-label',t('vNext'));
 }
 /* the video site's own player (YouTube, Bilibili, TikTok…), there only while the video mode is on */
@@ -2179,8 +2224,25 @@ function vYt(on){
  const b=$('vbox'),l=VID.yt;b.classList.toggle('yt',!!l);if(!on||!l){$('vyt')?.remove();return}if($('vyt'))return;
  const f=document.createElement('iframe');f.id='vyt';f.title='Video';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
  if(l.fb)f.setAttribute('scrolling','no');
+ f.addEventListener('load',()=>{vSnd();[600,1500,3000,6000].forEach(ms=>setTimeout(vSnd,ms))});
  f.src=l.emb;$('vid').after(f);vFb();
 }
+/* a link's sound is always on: the site's player is told to turn its sound on when it has loaded, again a few times after,
+   and on every tap (browsers only allow sound after a tap, so on iPhone the first tap anywhere in the game turns it on) */
+function vSnd(){
+ const f=$('vyt'),l=VID.yt;if(!f||!l||!f.contentWindow||!vmode())return;const w=f.contentWindow,h=(l.emb.match(/^https:\/\/([^/]+)/)||[])[1]||'';
+ const ps=m=>{try{w.postMessage(typeof m==='string'?m:JSON.stringify(m),'*')}catch(e){}};
+ if(/youtube/.test(h)){ps({event:'listening',id:'vyt'});ps({event:'command',func:'unMute',args:[]});ps({event:'command',func:'setVolume',args:[100]})}
+ else if(/vimeo/.test(h)){ps({method:'setMuted',value:false});ps({method:'setVolume',value:1})}
+ else if(/tiktok/.test(h)){try{w.postMessage({type:'unMute','x-tiktok-player':true},'*')}catch(e){}}
+ else if(/dailymotion/.test(h)){ps('unmute');ps({command:'muted',parameters:[false]})}
+}
+/* YouTube says when it is muted (e.g. it started silently because there was no tap yet): ask it to turn the sound back on */
+addEventListener('message',e=>{
+ if(!VID.yt||!/youtube/.test(e.origin))return;let d=e.data;try{if(typeof d==='string')d=JSON.parse(d)}catch(x){return}
+ const i=d&&d.info;if(i&&typeof i==='object'&&(i.muted===true||i.volume===0)&&Date.now()-(VID.us||0)>1500){VID.us=Date.now();vSnd()}
+});
+['pointerup','touchend','click'].forEach(n=>addEventListener(n,()=>{if(VID.yt)vSnd()},true));
 function vSet(b){if(VID.url)URL.revokeObjectURL(VID.url);$('vyt')?.remove();VID.yt=null;VID.url=URL.createObjectURL(b);const v=$('vid');v.src=VID.url;v.playbackRate=VID.rate;vZoom(1)}
 /* sound is on by default. Browsers refuse sound before the first tap: then it plays silently and the next tap turns the sound on */
 function vPlay(){const v=$('vid');if(!v.src)return;const p=v.play();if(p)p.catch(x=>{if(!x||x.name!=='NotAllowedError')return;VID.wt=1;if(!v.muted){v.muted=true;v.play().catch(()=>{})}vUI()})}
@@ -2203,11 +2265,16 @@ function vApply(){
 async function vUse(f){
  VID.err=0;VID.tmp=0;
  if(!(/^video\//.test(f.type)||/\.(mp4|m4v|webm|mov|ogv)$/i.test(f.name))){VID.err=1;refreshSet();return}
- vSet(f);const v=$('vid');v.muted=false;VID.up=VID.mu=VID.wt=0;VID.txt=null;SET.vlink='';SET.vid=1;sv(KS,SET);vApply();vPlay();refreshSet();vShow();
- try{await vdo('readwrite',st=>st.put({id:'cur',blob:f,name:f.name}))}catch(e){VID.tmp=1;refreshSet()}
+ vNew(false);vSet(f);const v=$('vid');v.muted=false;VID.up=VID.mu=VID.wt=0;VID.txt=null;SET.vlink='';SET.vfc='';SET.vid=1;sv(KS,SET);vApply();vPlay();refreshSet();vShow();
+ const id='v'+Date.now();
+ try{
+  await vdo('readwrite',st=>st.put({id,blob:f,name:f.name}));
+  const old=vFl().filter(k=>k!==id),drop=old.slice(VFMAX-1);SET.vfl=[id,...old.slice(0,VFMAX-1)];if(!SET.vlink)SET.vfc=id;sv(KS,SET);vNav();
+  if(drop.length)vdo('readwrite',st=>{drop.forEach(k=>st.delete(k))}).catch(()=>{});
+ }catch(e){VID.tmp=1;refreshSet()}
 }
 /* X on the video: video mode off (the theme stays as it is; the video stays saved and the Video card brings it back) */
-function vExit(){SET.vid=0;sv(KS,SET);$('vbox').classList.remove('show');vApply();refreshSet()}
+function vExit(){vNew(false);SET.vid=0;sv(KS,SET);$('vbox').classList.remove('show');vApply();refreshSet()}
 const vT=s=>{s=Math.max(0,s|0);const h=s/3600|0,m=(s%3600)/60|0,x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
 function vTime(){const v=$('vid'),d=v.duration||0;$('vtc').textContent=vT(v.currentTime);$('vtd').textContent=vT(d);if(!VID.seek)$('vseek').value=d?Math.round(v.currentTime/d*1000):0}
 function vUI(){
@@ -2215,7 +2282,7 @@ function vUI(){
  pb.innerHTML=ic(v.paused?'i-play':'v-pause');pb.setAttribute('aria-label',t('vPlay'));
  $('vmute').innerHTML=ic(v.muted?'v-mute':'v-vol');$('vmute').setAttribute('aria-label',t('vMute'));
  $('vspd').textContent=String(VID.rate).replace(/^0/,'')+'×';$('vspd').setAttribute('aria-label',t('vSpeed'));
- $('vfit').hidden=VID.z<=1.01;$('vfit').setAttribute('aria-label',t('vFit'));$('vexit').setAttribute('aria-label',t('vExit'));$('vpick').setAttribute('aria-label',t('pickV'));
+ $('vfit').hidden=VID.z<=1.01;$('vfit').setAttribute('aria-label',t('vFit'));$('vexit').setAttribute('aria-label',t('vExit'));$('vadd').setAttribute('aria-label',t('vAdd'));$('vadd').title=t('vAdd');$('vpick').setAttribute('aria-label',t('pickV'));
  if(v.paused&&!VID.yt)$('vbox').classList.add('show');
  vNav();
 }
@@ -2234,7 +2301,7 @@ function vInit(){
  ['play','pause','volumechange','ratechange'].forEach(n=>v.addEventListener(n,()=>{vUI();if(n==='play')vShow()}));
  v.addEventListener('error',()=>{
   if(!VID.url||!v.getAttribute('src'))return;
-  URL.revokeObjectURL(VID.url);VID.url='';VID.err=1;v.removeAttribute('src');if(!SET.vlink)vdo('readwrite',st=>st.clear()).catch(()=>{});
+  URL.revokeObjectURL(VID.url);VID.url='';VID.err=1;v.removeAttribute('src');if(!SET.vlink&&SET.vfc){const k=SET.vfc;SET.vfl=vFl().filter(x=>x!==k);SET.vfc='';vdo('readwrite',st=>st.delete(k)).catch(()=>{})}
   if(SET.vid){SET.vid=0;sv(KS,SET)}vApply();refreshSet();
  });
  sk.addEventListener('input',()=>{VID.seek=1;if(v.duration)v.currentTime=sk.value/1000*v.duration;vTime();vShow()});
@@ -2249,12 +2316,16 @@ function vInit(){
   else if(k==='fit')vZoom(1);
   else if(k==='pick')$('vpf').click();
   else if(k==='exit')return vExit();
+  else if(k==='add')return vAdd();
+  else if(k==='npaste')return vNPaste();
+  else if(k==='ngo')return vNGo();
+  else if(k==='nclose')return vNew(false);
   else if(k==='prev'||k==='next')return vGo(k==='next'?1:-1);
   vUI();vShow();
  });
  /* on the picture: tap = show or hide the controls, double tap = zoom in or out, pinch / scroll = zoom, drag = move a zoomed picture */
  /* swipe up = next video, swipe down = previous one (when the picture is not zoomed in) */
- const onBar=e=>e.target.closest('.vnav')||b.classList.contains('show')&&e.target.closest('.vct,.vx');
+ const onBar=e=>e.target.closest('.vnav,.vnew')||b.classList.contains('show')&&e.target.closest('.vct,.vx');
  b.addEventListener('pointerdown',e=>{if(onBar(e))return;b.setPointerCapture(e.pointerId);VID.pt.set(e.pointerId,[e.clientX,e.clientY]);VID.pin=null;if(VID.pt.size===1){VID.mv=0;VID.sw=[e.clientX,e.clientY,VID.z]}else{VID.mv=1;VID.sw=null}});
  b.addEventListener('pointermove',e=>{
   const o=VID.pt.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];VID.pt.set(e.pointerId,n);
@@ -2271,7 +2342,7 @@ function vInit(){
  };
  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',e=>{VID.pt.delete(e.pointerId);VID.pin=null});
  /* a tap inside the site's player moves the focus into it: keep < > and X up a little longer, then give the focus back so the next tap is seen too */
- addEventListener('blur',()=>setTimeout(()=>{const f=$('vyt');if(f&&document.activeElement===f&&vmode()){vShow();try{f.blur()}catch(e){}}},0));
+ addEventListener('blur',()=>setTimeout(()=>{const f=$('vyt');if(f&&document.activeElement===f&&vmode()){vShow();vSnd();try{f.blur()}catch(e){}}},0));
  b.addEventListener('wheel',e=>{e.preventDefault();vZoom(VID.z*Math.exp(-e.deltaY*.0015));vShow()},{passive:false});
  vUI();
  /* the saved video, if the video theme was on last time */
@@ -2280,7 +2351,14 @@ function vInit(){
  if(SET.vlink&&!SET.vlist.includes(SET.vlink))SET.vlist.unshift(SET.vlink);sv(KS,SET);
  const l=SET.vid&&SET.vlink&&vParse(SET.vlink);
  if(l){vOpen(l);vApply()}
- else if(SET.vid)vdo('readonly',st=>st.get('cur')).then(r=>{if(r&&r.blob){vSet(r.blob);vApply()}else throw 0}).catch(()=>{SET.vid=0;sv(KS,SET)});
+ /* the device videos kept here (a video saved by an older version is kept as 'cur') */
+ vdo('readonly',st=>st.getAllKeys()).then(ks=>{
+  ks=(ks||[]).map(String);const L=vFl().filter(k=>ks.includes(k));ks.forEach(k=>{if(!L.includes(k))L.push(k)});SET.vfl=L.slice(0,VFMAX);
+  if(SET.vlink){sv(KS,SET);vNav();return}
+  SET.vfc=L.includes(SET.vfc)?SET.vfc:L.includes('cur')?'cur':L[0]||'';sv(KS,SET);
+  if(!SET.vid)return;if(!SET.vfc)throw 0;
+  return vdo('readonly',st=>st.get(SET.vfc)).then(r=>{if(r&&r.blob){vSet(r.blob);vApply()}else throw 0});
+ }).catch(()=>{if(!SET.vlink&&SET.vid){SET.vid=0;sv(KS,SET)}});
 }
 function boot(d){
  applyTheme();applyLang();buildBg();fit();makeSquare();vInit();
