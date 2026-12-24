@@ -2,16 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Puzzly</title>
-<!-- installable app (PWA): icon, name and colours for the home screen; sw.js keeps it playable offline -->
+<!-- installable app (PWA): icon, name and colours for the home screen; sw.js keeps it playable offline.
+     Android opens it full screen (no status bar). iPhone can't hide the clock and battery in a web app,
+     so the game's background runs up behind them (black-translucent + viewport-fit=cover) and the game itself
+     stays clear of the notch and the home bar (see #sap and fit()). -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#170d3a">
 <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Puzzly">
 <script>if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:search" content="Puzzly is a colorful block puzzle game for the browser. Drag shapes onto an 8 by 8 grid to fill rows and columns, chain combos and hear an English voice cheer Good, Great or Perfect while big effects burst. It has 10 levels with pre-placed blocks, a daily challenge with a new board every day and a streak, an endless Classic mode with easy blocks up to 3,000 points, a two-minute Time Rush, five themes including a snowy night theme and an iPhone-style frosted glass theme that follows light and dark mode, nine single-colour themes in light and dark shades, an auto theme that fades to a new colour every 30 seconds, your own photo as a cropped background or spread across the placed blocks, a video theme that plays your own video above the board, five original background music tracks or your own songs picked from the device, and ten languages. Genre: block puzzle, grid puzzle, tile placement game.">
@@ -36,7 +39,8 @@ body[data-skin=neon]{--bg1:#05040b;--bg2:#2c0b4e;--bg3:#0a1a3c;--ink:#fff;--ink2
 body[data-skin=photo],body[data-skin=duo]{--bg1:#140e2c;--bg2:transparent;--bg3:transparent;--ink:#fff;--ink2:#eee6ff;--acc:#ffd21f;--fr1:#ffffff38;--fr2:#ffffff14;--fre:#00000070;--bd:#0d0a24c4;--gl:#ffffff16;--pn1:#2a1f5ef0;--pn2:#18113ef0;--pnb:#ffffff70;--chip:#0000005c;--m1:#ff7ab8;--lo:#fff}
 body[data-skin=photo] #bgfx,body[data-skin=duo] #bgfx{display:none}
 /* video mode: the video sits on top, the game below, in whatever theme is chosen */
-#vbox{display:none;position:absolute;left:0;top:0;width:100%;height:var(--vh,0px);background:#000;overflow:hidden;z-index:3;touch-action:none;user-select:none;-webkit-user-select:none}
+#sap{position:fixed;left:0;top:0;width:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none}
+#vbox{display:none;position:absolute;left:0;top:var(--sat,0px);width:100%;height:var(--vh,0px);background:#000;overflow:hidden;z-index:3;touch-action:none;user-select:none;-webkit-user-select:none}
 body.vmode #vbox{display:block}
 #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;pointer-events:none}
 .vct{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 6px;background:linear-gradient(#0000,#000000d0);display:grid;gap:2px;opacity:0;transition:opacity .25s;pointer-events:none;color:#fff}
@@ -434,6 +438,7 @@ body.vmode .sheet.set .skins.own .skin{height:60px}
 body.vmode .vlnk input,body.vmode .vlnk>button{height:38px}
 .vsw:active{transform:scale(.92)}
 .vin{flex:1;position:relative;display:flex}
+.vopen{color:var(--acc);font-weight:800;text-decoration:underline;white-space:nowrap}
 .vin .vpb{position:absolute;right:3px;top:50%;translate:0 -50%;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--ink2)}
 .vin .vpb:active{transform:scale(.88)}
 .vin .vpb svg{width:20px;height:20px}
@@ -725,6 +730,7 @@ body[data-dark="1"] .skin[data-k=glass]{background:radial-gradient(75% 55% at 12
  <div id="bgfx"></div>
  <div id="gwp" class="auto" aria-hidden="true"><div class="gau"><i></i><i></i><i></i><i></i></div><i class="gsq g1"></i><i class="gsq g2"></i><i class="gsq g3"></i><i class="gsq g4"></i><i class="gsq g5"></i></div>
  <div id="dim" hidden></div>
+ <i id="sap" aria-hidden="true"></i>
  <div id="vbox" role="region" aria-label="Video">
   <video id="vid" playsinline webkit-playsinline loop preload="auto"></video>
   <button class="vx" data-v="exit" id="vexit"><svg aria-hidden="true"><use href="#v-x"/></svg></button>
@@ -798,6 +804,19 @@ const OWN=['photo','mosaic','duo'];
 Object.entries({en:'Default',vi:'Mặc định',es:'Predeterminado',pt:'Padrão',fr:'Par défaut',de:'Standard',id:'Bawaan',ja:'デフォルト',ko:'기본',zh:'默认'}).forEach(([l,v])=>{T[l].sk_candy=v});
 /* heading of the photo group in Settings (the video group below it uses sk_video) */
 Object.entries({en:'Photo',vi:'Ảnh',es:'Foto',pt:'Foto',fr:'Photo',de:'Foto',id:'Foto',ja:'写真',ko:'사진',zh:'照片'}).forEach(([l,v])=>{T[l].myphv=v});
+/* a short share link (vt.tiktok.com, b23.tv) that can't be opened in the game */
+Object.entries({
+ en:['This short link can’t be opened in the game. Tap “Open link”, copy the full link from the address bar and paste it here.','Open link'],
+ vi:['Link rút gọn này chưa mở được trong game. Bấm “Mở link”, chép link đầy đủ trên thanh địa chỉ rồi dán lại vào đây.','Mở link'],
+ es:['Este enlace corto no se puede abrir en el juego. Toca «Abrir enlace», copia el enlace completo de la barra de direcciones y pégalo aquí.','Abrir enlace'],
+ pt:['Este link curto não abre no jogo. Toque em “Abrir link”, copie o link completo da barra de endereço e cole aqui.','Abrir link'],
+ fr:['Ce lien court ne s’ouvre pas dans le jeu. Touche « Ouvrir le lien », copie le lien complet dans la barre d’adresse et colle-le ici.','Ouvrir le lien'],
+ de:['Dieser Kurzlink lässt sich im Spiel nicht öffnen. Tippe auf „Link öffnen“, kopiere den vollständigen Link aus der Adressleiste und füge ihn hier ein.','Link öffnen'],
+ id:['Link pendek ini tidak bisa dibuka di game. Ketuk “Buka link”, salin link lengkap dari bilah alamat lalu tempel di sini.','Buka link'],
+ ja:['この短縮リンクはゲーム内で開けません。「リンクを開く」をタップし、アドレスバーの完全なリンクをコピーしてここに貼り付けてください。','リンクを開く'],
+ ko:['이 단축 링크는 게임에서 열 수 없어요. “링크 열기”를 누르고 주소창의 전체 링크를 복사해 여기에 붙여넣으세요.','링크 열기'],
+ zh:['这个短链接无法在游戏中打开。请点“打开链接”，从地址栏复制完整链接后粘贴到这里。','打开链接']
+}).forEach(([l,[a,b]])=>{Object.assign(T[l],{lnkShort:a,lnkOpen:b})});
 /* ▲▼ on the video: previous / next video */
 Object.entries({en:['Previous video','Next video'],vi:['Video trước','Video tiếp'],es:['Vídeo anterior','Vídeo siguiente'],pt:['Vídeo anterior','Próximo vídeo'],fr:['Vidéo précédente','Vidéo suivante'],de:['Vorheriges Video','Nächstes Video'],id:['Video sebelumnya','Video berikutnya'],ja:['前の動画','次の動画'],ko:['이전 동영상','다음 동영상'],zh:['上一个视频','下一个视频']}).forEach(([l,[a,b]])=>{Object.assign(T[l],{vPrev:a,vNext:b})});
 /* the button inside the link box: paste a link / clear the box */
@@ -1057,10 +1076,13 @@ function duoFit(){
 }
 function fit(){
  /* the size of the page itself: on iPhone innerHeight shrinks while the keyboard is open and may stay small after it closes */
- const w=$('app').clientWidth||innerWidth,h=$('app').clientHeight||innerHeight,vm=vmode(),vh=vm?Math.round(Math.min(w*9/16,h*.42)):0;
- SC=Math.min(w/BW,(h-vh)/(vm?VBH:BH));$('app').style.setProperty('--vh',vh+'px');
- const st=$('stage');st.style.transform=`scale(${SC})`;st.style.left=(w-BW*SC)/2+'px';st.style.top=vh+'px';st.style.height=(h-vh)/SC+'px';
- const d=Math.min(2,devicePixelRatio||1);cv.width=w*d;cv.height=h*d;cx.setTransform(d,0,0,d,0,0);wpApply();duoFit();
+ const w=$('app').clientWidth||innerWidth,H=$('app').clientHeight||innerHeight;
+ /* the notch / clock at the top and the home bar at the bottom (iPhone app with viewport-fit=cover): the background fills them, the game keeps out */
+ const sp=$('sap')?getComputedStyle($('sap')):null,sat=sp?parseFloat(sp.paddingTop)||0:0,sab=sp?parseFloat(sp.paddingBottom)||0:0;
+ const h=H-sat-sab,vm=vmode(),vh=vm?Math.round(Math.min(w*9/16,h*.42)):0;
+ SC=Math.min(w/BW,(h-vh)/(vm?VBH:BH));$('app').style.setProperty('--vh',vh+'px');$('app').style.setProperty('--sat',sat+'px');
+ const st=$('stage');st.style.transform=`scale(${SC})`;st.style.left=(w-BW*SC)/2+'px';st.style.top=sat+vh+'px';st.style.height=(h-vh)/SC+'px';
+ const d=Math.min(2,devicePixelRatio||1);cv.width=w*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);wpApply();duoFit();
 }
 
 /* ---------- sound ---------- */
@@ -1934,7 +1956,7 @@ function openSettings(re){
  <div class="sg"><div class="vhd"><h3>${t('myphv')}</h3><span class="hch">${PHOTO?`<button class="chip pk" data-act="crop">${ic('i-crop')}${t('crop')}</button>`:''}<button class="chip pk" data-act="pick">${ic('i-img')}${t('pick')}</button></span></div>
  <div class="skins own">${OWN.map(k=>skinCard(SKINS.find(s=>s.id===k))).join('')}</div>${phErr?`<p class="sm err">${t('photoErr')}</p>`:''}</div>
  <div class="sg"><div class="vhd"><h3>${t('sk_video')}</h3><button class="vsw" role="switch" aria-checked="${vmode()}" aria-label="${t('sk_video')}" data-act="${VID.url?'vidon':'pickv'}"><i class="sw"></i></button></div>
- <div class="vlnk"><button class="chip" data-act="pickv" aria-label="${t('pickV')}" title="${t('pickV')}">${ic('i-film')}</button><span class="vin"><input type="url" id="vlnk" inputmode="url" enterkeyhint="go" autocomplete="off" spellcheck="false" placeholder="${t('lnkH')}" aria-label="${t('lnkH')}" value="${escH(VID.txt??SET.vlink??'').replace(/"/g,'&quot;')}"><button class="vpb" id="vpb" data-act="vpaste" aria-label="${t((VID.txt??SET.vlink)?'lnkX':'lnkV')}" title="${t((VID.txt??SET.vlink)?'lnkX':'lnkV')}">${ic((VID.txt??SET.vlink)?'v-x':'i-paste')}</button></span><button class="chip" data-act="vlnk" aria-label="${t('lnkP')}" title="${t('lnkP')}">${ic('i-play')}</button></div>${VID.err?`<p class="sm err">${t(VID.err===2?'lnkErr':'vidErr')}</p>`:VID.tmp&&vmode()?`<p class="sm">${t('vidTmp')}</p>`:''}</div>
+ <div class="vlnk"><button class="chip" data-act="pickv" aria-label="${t('pickV')}" title="${t('pickV')}">${ic('i-film')}</button><span class="vin"><input type="url" id="vlnk" inputmode="url" enterkeyhint="go" autocomplete="off" spellcheck="false" placeholder="${t('lnkH')}" aria-label="${t('lnkH')}" value="${escH(VID.txt??SET.vlink??'').replace(/"/g,'&quot;')}"><button class="vpb" id="vpb" data-act="vpaste" aria-label="${t((VID.txt??SET.vlink)?'lnkX':'lnkV')}" title="${t((VID.txt??SET.vlink)?'lnkX':'lnkV')}">${ic((VID.txt??SET.vlink)?'v-x':'i-paste')}</button></span><button class="chip" data-act="vlnk" aria-label="${t('lnkP')}" title="${t('lnkP')}">${ic('i-play')}</button></div>${VID.err===3?`<p class="sm err">${t('lnkShort')} <a class="vopen" href="${escH(VID.short).replace(/"/g,'&quot;')}" target="_blank" rel="noopener noreferrer">${t('lnkOpen')}</a></p>`:VID.err?`<p class="sm err">${t(VID.err===2?'lnkErr':'vidErr')}</p>`:VID.tmp&&vmode()?`<p class="sm">${t('vidTmp')}</p>`:''}</div>
  <div class="lrows"><div class="lrow"><h3>${t('track')}</h3><div class="lwrap"><button class="chip lbtn" data-act="pop" data-k="tpop" aria-haspopup="true" aria-expanded="false"><span>${curTrk()==='mine'?ic('i-hp')+t('myMusic'):ic('i-music')+t('tr_'+curTrk())}</span>${ic('i-next')}</button>
  <div class="lpop tpop" id="tpop" role="menu" aria-label="${t('track')}" hidden>${TRK_IDS.map(k=>{const on=curTrk()===k;return`<button class="chip${on?' sel':''}" role="menuitemradio" aria-checked="${on}" data-act="trk" data-k="${k}">${ic('i-music')}<span>${t('tr_'+k)}</span>${on&&SET.music?EQ:''}</button>`}).join('')}${myRows()}</div></div></div>
  <div class="lrow"><h3>${t('lang')}</h3><div class="lwrap"><button class="chip lbtn" data-act="pop" data-k="lpop" aria-haspopup="true" aria-expanded="false"><span>${(LANGS.find(([k])=>k===SET.lang)||LANGS[0])[1]}</span>${ic('i-next')}</button>
@@ -2009,7 +2031,7 @@ document.addEventListener('input',e=>{if(e.target.id==='vlnk'){VID.txt=e.target.
 function vPb(){const i=$('vlnk'),b=$('vpb');if(!i||!b)return;const x=!!i.value;b.innerHTML=ic(x?'v-x':'i-paste');b.setAttribute('aria-label',t(x?'lnkX':'lnkV'));b.title=t(x?'lnkX':'lnkV')}
 async function vPaste(){
  const i=$('vlnk');if(!i)return;
- if(i.value){i.value='';VID.txt='';if(VID.err===2){VID.err=0;refreshSet()}else vPb();return}
+ if(i.value){i.value='';VID.txt='';VID.lk=(VID.lk||0)+1;if(VID.err===2||VID.err===3){VID.err=0;refreshSet()}else vPb();return}
  let s='';try{s=(await navigator.clipboard.readText()).trim()}catch(e){}
  if(s){i.value=s;vLink(s)}else i.focus(); /* clipboard empty or not allowed: the box is ready for a long-press paste */
 }
@@ -2068,7 +2090,10 @@ function vParse(x){
   const id=h==='dai.ly'?p.split('/')[1]:(p.match(/\/(?:embed\/)?video\/([a-z\d]+)/i)||[])[1];if(!/^[a-z\d]{5,}$/i.test(id||''))return null;
   return{emb:`https://www.dailymotion.com/embed/video/${id}?autoplay=1&loop=1`,src:`https://www.dailymotion.com/video/${id}`};
  }
- /* a page of one of these sites that is not a video, a short link, or a site whose player can't be shown here (Facebook, Instagram) */
+ /* short links from the apps' Share button: the page can't follow them itself, vLink tries to look them up */
+ if(h==='vt.tiktok.com'||h==='vm.tiktok.com'||(h==='tiktok.com'&&/^\/t\/\w+/.test(p)))return{short:'tiktok',src:u.href};
+ if(h==='b23.tv'||h==='bili2233.cn')return{short:'bili',src:u.href};
+ /* a page of one of these sites that is not a video, or a site whose player can't be shown here (Facebook, Instagram) */
  if(/(^|\.)(youtube\.com|bilibili\.com|b23\.tv|tiktok\.com|vimeo\.com|dailymotion\.com|facebook\.com|fb\.watch|instagram\.com)$/.test(h))return null;
  return{src:u.href};
 }
@@ -2078,8 +2103,22 @@ function vOpen(l){
 }
 /* the links played so far, newest first (up to 20): ▲▼ and a swipe on the video go through them */
 const vList=()=>Array.isArray(SET.vlist)?SET.vlist:(SET.vlist=[]);
-function vLink(x,keep){
- const l=vParse(x);VID.err=0;VID.tmp=0;VID.txt=x;if(!l){VID.err=2;refreshSet();return}
+/* the apps' Share button often copies a title with the link ("【title】 https://b23.tv/…"): keep only the link */
+const vUrl=x=>{x=String(x).trim();const m=x.match(/https?:\/\/[^\s<>"'，。、】）)]+/i);return m?m[0]:x};
+/* a TikTok short link: TikTok's oEmbed service may give the video's number; null when it can't */
+async function vTikTok(s){
+ try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
+  const r=await fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(s),{signal:c.signal});clearTimeout(tm);
+  const j=await r.json(),id=String(j.embed_product_id||'');return /^\d{8,}$/.test(id)?`https://www.tiktok.com/@${encodeURIComponent(j.author_unique_id||'tiktok')}/video/${id}`:null}
+ catch(e){return null}
+}
+async function vLink(x,keep){
+ const tok=VID.lk=(VID.lk||0)+1; /* a newer link wins over a lookup still on its way */
+ x=vUrl(x);let l=vParse(x);VID.err=0;VID.tmp=0;VID.txt=x;VID.short='';if(!l){VID.err=2;refreshSet();return}
+ if(l.short){
+  const full=l.short==='tiktok'?await vTikTok(l.src):null;if(tok!==VID.lk)return;
+  l=full&&vParse(full);if(!l||l.short){VID.err=3;VID.short=x;refreshSet();return}
+ }
  if(!keep)SET.vlist=[l.src,...vList().filter(s=>s!==l.src)].slice(0,20);
  VID.txt=null;VID.up=VID.mu=VID.wt=0;$('vid').muted=false;SET.vlink=l.src;SET.vid=1;sv(KS,SET);vOpen(l);vApply();refreshSet();vShow();
 }
