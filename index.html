@@ -50,7 +50,7 @@ body.vmode #vbox{display:block}
 #vbox.show .vx{opacity:1;pointer-events:auto}
 /* ▲▼ previous / next video, on the left edge (the sites' players keep their own buttons on the right and at the bottom) */
 .vnav{position:absolute;left:8px;top:50%;translate:0 -50%;z-index:2;display:grid;gap:10px;opacity:0;pointer-events:none;transition:opacity .25s}
-#vbox.show .vnav,#vbox.yt .vnav{opacity:1;pointer-events:auto}
+#vbox.show .vnav{opacity:1;pointer-events:auto}
 .vnav button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#000000a0;box-shadow:inset 0 0 0 1.5px #ffffff50}
 .vnav button:active{transform:scale(.9)}
 .vnav svg{width:22px;height:22px}
@@ -83,7 +83,7 @@ body.vmode #home .hero{flex:1;min-height:0}
 body[data-scr=home] #app{--wpo:linear-gradient(#0000,#0000)}
 body[data-skin=photo] .frame,body[data-skin=duo] .frame{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 body[data-skin=photo] #score,body[data-skin=photo] #sub,body[data-skin=duo] #score,body[data-skin=duo] #sub{text-shadow:0 2px 6px #000c}
-#app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(130% 75% at 50% -5%,var(--bg2),transparent 70%),radial-gradient(90% 60% at 0 105%,var(--bg3),transparent 70%),var(--bg1)}
+#app{position:fixed;inset:0;height:var(--fh,auto);overflow:hidden;background:radial-gradient(130% 75% at 50% -5%,var(--bg2),transparent 70%),radial-gradient(90% 60% at 0 105%,var(--bg3),transparent 70%),var(--bg1)}
 #app::before,#app::after{content:'';position:absolute;inset:0;pointer-events:none}
 body[data-skin=candy] #app::before{background:radial-gradient(1.6px 1.6px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 100px,#fff,transparent),radial-gradient(2px 2px at 140px 50px,#ffe9a8,transparent),radial-gradient(1.2px 1.2px at 60px 150px,#fff,transparent);background-size:180px 180px;opacity:.55;animation:tw 4s ease-in-out infinite alternate}
 @keyframes tw{to{opacity:.15}}
@@ -247,7 +247,7 @@ body[data-skin=neon] .b::before,.pv .b.k-neon::before{content:none}
 .b.dead{filter:grayscale(1) brightness(.6);transition:filter .4s}
 
 /* ---------- effects ---------- */
-#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+#fx{position:fixed;inset:0;width:100%;height:var(--fh,100%);pointer-events:none;z-index:45}
 #fxl{position:absolute;inset:0;pointer-events:none;z-index:30}
 .beam{position:absolute;pointer-events:none;border-radius:10px;background:linear-gradient(90deg,transparent,#fff 30%,#fff 70%,transparent);box-shadow:0 0 18px var(--c),0 0 36px var(--c);animation:beam .5s forwards;mix-blend-mode:screen}
 .beam.v{background:linear-gradient(180deg,transparent,#fff 30%,#fff 70%,transparent);animation-name:beamv}
@@ -319,7 +319,7 @@ body[data-skin=pastel] .beam{mix-blend-mode:normal}
 /* "auto colours" theme in Settings: a spinning colour wheel after black */
 .hue.auto{position:relative;isolation:isolate}
 .hue.auto::before{content:'';position:absolute;inset:0;border-radius:50%;z-index:-1;background:conic-gradient(#ff4d4d,#ffb02e,#ffe14d,#5fd35a,#2fd0e0,#3a7dff,#a35cff,#ff5fc8,#ff4d4d);animation:spin 5s linear infinite}
-#taps{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+#taps{position:fixed;inset:0;height:var(--fh,auto);pointer-events:none;z-index:60;overflow:hidden}
 .tap{position:absolute;width:0;height:0}
 .tap::before{content:'';position:absolute;left:calc(-15px*var(--k));top:calc(-15px*var(--k));width:calc(30px*var(--k));height:calc(30px*var(--k));border:calc(3px*var(--k)) solid var(--acc);border-radius:calc(7px*var(--k));animation:tapSq .5s ease-out forwards}
 @keyframes tapSq{from{transform:rotate(0) scale(.3);opacity:1}to{transform:rotate(90deg) scale(2.1);opacity:0}}
@@ -414,10 +414,10 @@ body.vmode .sheet.set>.big.c{min-height:46px;font-size:20px}
 body.cropping #stage,body.cropping #bgfx,body.cropping #snow,body.cropping #gwp,body.cropping #dim{visibility:hidden}
 #cropui{position:absolute;inset:0;z-index:60;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;font-family:var(--f);color:#fff}
 #cropui:active{cursor:grabbing}
-.chint{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));translate:-50% 0;margin:0;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 24px);padding:9px 16px;border-radius:99px;background:#000000a0;font:800 15px/1.2 var(--f);pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.chint{position:absolute;left:50%;top:max(16px,var(--sat,0px));translate:-50% 0;margin:0;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 24px);padding:9px 16px;border-radius:99px;background:#000000a0;font:800 15px/1.2 var(--f);pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .chint svg{width:18px;height:18px;flex:none}
 .cgd{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(100vw,100vh);aspect-ratio:1;border:2px dashed #fffd;pointer-events:none;box-shadow:0 0 0 1px #0006}
-.cbar{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50% 0;width:min(440px,calc(100% - 24px));display:grid;gap:10px;padding:12px;border-radius:22px;background:#000000a8;cursor:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.cbar{position:absolute;left:50%;bottom:max(18px,var(--sab,0px));translate:-50% 0;width:min(440px,calc(100% - 24px));display:grid;gap:10px;padding:12px;border-radius:22px;background:#000000a8;cursor:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .czoom{width:100%;accent-color:var(--acc);height:28px;margin:0}
 .cbtns{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px}
 .cbt{min-height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;font:800 16px/1 var(--f);color:#fff;background:#ffffff26;box-shadow:inset 0 0 0 1.5px #ffffff40}
@@ -450,7 +450,11 @@ body.vmode .vlnk input,body.vmode .vlnk>button{height:38px}
 .vlnk>button svg{width:22px;height:22px}
 #vyt{position:absolute;inset:0;width:100%;height:100%;border:0}
 #vbox.yt .vct,#vbox.yt #vid{display:none}
-#vbox.yt .vx{opacity:1;pointer-events:auto}
+/* a site's player (link): its buttons stay hidden; a clear cover over the player takes the first tap and shows < > and X for 3 s,
+   during which taps go through to the player itself */
+#vcov{position:absolute;inset:0;z-index:1;display:none}
+#vbox.yt #vcov{display:block}
+#vbox.yt.show #vcov{display:none}
 .skin .nm{font:800 11px/1 var(--f);padding:3px 6px;border-radius:99px;background:#0000006a;color:#fff;max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .skin .ck{position:absolute;right:5px;top:5px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#1a1030;display:grid;place-items:center}
 .skin .ck svg{width:14px;height:14px}
@@ -733,6 +737,7 @@ body[data-dark="1"] .skin[data-k=glass]{background:radial-gradient(75% 55% at 12
  <i id="sap" aria-hidden="true"></i>
  <div id="vbox" role="region" aria-label="Video">
   <video id="vid" playsinline webkit-playsinline loop preload="auto"></video>
+  <i id="vcov" aria-hidden="true"></i>
   <button class="vx" data-v="exit" id="vexit"><svg aria-hidden="true"><use href="#v-x"/></svg></button>
   <div class="vnav"><button data-v="prev" id="vprev" hidden><svg aria-hidden="true"><use href="#v-up"/></svg></button><button data-v="next" id="vnext" hidden><svg aria-hidden="true"><use href="#v-dn"/></svg></button></div>
   <div class="vct">
@@ -1074,11 +1079,29 @@ function duoFit(){
  const[W,H]=appWH(),g=geo(W,H,SET.crop),dw=g.dw,dh=g.dh,bx=(parseFloat(st.style.left)||0)+x*SC,by=y*SC,q=b.style;
  q.setProperty('--dw',dw/SC+'px');q.setProperty('--dh',dh/SC+'px');q.setProperty('--dx',(g.ox-bx)/SC+'px');q.setProperty('--dy',(g.oy-by)/SC+'px');b.classList.add('dfit')
 }
+/* the notch / clock at the top and the home bar at the bottom (iPhone app with viewport-fit=cover): the background fills them, the game keeps out.
+   iPhone home-screen app: iOS sometimes lays the page out one clock bar (~47 px) short of the screen, leaving a bare strip at the bottom,
+   and for a while after opening reports the notch as 0, so the buttons slid under the clock. Here the page is stretched to the whole screen
+   and the notch is never taken smaller than the biggest one seen before in portrait (kept in localStorage). */
+function safeBox(){
+ const de=document.documentElement,sp=$('sap')?getComputedStyle($('sap')):null;let t=sp?parseFloat(sp.paddingTop)||0:0,b=sp?parseFloat(sp.paddingBottom)||0:0;
+ if(navigator.standalone===true){
+  const iw=de.clientWidth||innerWidth,ih=de.clientHeight||innerHeight,land=iw>ih,S=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),gap=Math.round(S-ih);
+  de.style.setProperty('--fh',gap>0&&gap<=80?S+'px':'');
+  if(!land){
+   let m={};try{m=JSON.parse(localStorage.getItem('puzzly-sa'))||{}}catch(e){}
+   if(gap>0&&gap<=80)t=Math.max(t,gap);
+   t=Math.max(t,+m.t||0);b=Math.max(b,+m.b||0,t>=44?34:0);
+   if(t!==m.t||b!==m.b)try{localStorage.setItem('puzzly-sa',JSON.stringify({t,b}))}catch(e){}
+  }
+ }
+ de.style.setProperty('--sat',t+'px');de.style.setProperty('--sab',b+'px');
+ return[t,b];
+}
 function fit(){
  /* the size of the page itself: on iPhone innerHeight shrinks while the keyboard is open and may stay small after it closes */
+ const[sat,sab]=safeBox();
  const w=$('app').clientWidth||innerWidth,H=$('app').clientHeight||innerHeight;
- /* the notch / clock at the top and the home bar at the bottom (iPhone app with viewport-fit=cover): the background fills them, the game keeps out */
- const sp=$('sap')?getComputedStyle($('sap')):null,sat=sp?parseFloat(sp.paddingTop)||0:0,sab=sp?parseFloat(sp.paddingBottom)||0:0;
  const h=H-sat-sab,vm=vmode(),vh=vm?Math.round(Math.min(w*9/16,h*.42)):0;
  SC=Math.min(w/BW,(h-vh)/(vm?VBH:BH));$('app').style.setProperty('--vh',vh+'px');$('app').style.setProperty('--sat',sat+'px');
  const st=$('stage');st.style.transform=`scale(${SC})`;st.style.left=(w-BW*SC)/2+'px';st.style.top=sat+vh+'px';st.style.height=(h-vh)/SC+'px';
@@ -2043,6 +2066,11 @@ myInit();
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(CE){cropBack();return}const p=openPop();if(p){popm(null);p.parentNode.querySelector('.lbtn')?.focus({preventScroll:true})}else if($('modal').querySelector('.set'))closeModal();});
 addEventListener('resize',fit);
 new ResizeObserver(()=>fit()).observe($('app'));
+/* iOS can change the notch size (env safe-area) without a resize: watch it, and lay out again when the app comes back to the front */
+new ResizeObserver(()=>fit()).observe($('sap'),{box:'border-box'});
+['pageshow','orientationchange','focus'].forEach(n=>addEventListener(n,()=>{fit();setTimeout(fit,400)}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){fit();setTimeout(fit,400)}});
+[300,1000,2500].forEach(ms=>setTimeout(fit,ms));
 /* the keyboard has closed: undo any scroll it caused and lay the game out again */
 addEventListener('focusout',e=>{if(e.target.id==='vlnk')setTimeout(()=>{scrollTo(0,0);fit()},350)});
 addEventListener('pagehide',()=>{save();sv(KS,SET);sv(KP,PRG)});
@@ -2170,6 +2198,7 @@ function vApply(){
  VID.was=vm;
  if(AC&&OUT)OUT.gain.setTargetAtTime(vm?SFXV:.75,AC.currentTime,.1);
  fit();vUI();
+ if(vm&&VID.yt)vShow(); /* a link: < > and X show for 3 s, then only on a tap */
 }
 async function vUse(f){
  VID.err=0;VID.tmp=0;
@@ -2187,11 +2216,11 @@ function vUI(){
  $('vmute').innerHTML=ic(v.muted?'v-mute':'v-vol');$('vmute').setAttribute('aria-label',t('vMute'));
  $('vspd').textContent=String(VID.rate).replace(/^0/,'')+'×';$('vspd').setAttribute('aria-label',t('vSpeed'));
  $('vfit').hidden=VID.z<=1.01;$('vfit').setAttribute('aria-label',t('vFit'));$('vexit').setAttribute('aria-label',t('vExit'));$('vpick').setAttribute('aria-label',t('pickV'));
- if(v.paused)$('vbox').classList.add('show');
+ if(v.paused&&!VID.yt)$('vbox').classList.add('show');
  vNav();
 }
 /* the controls show on a tap and hide again after 3 s while the video plays */
-function vShow(){const b=$('vbox');b.classList.add('show');clearTimeout(VID.ht);if(!$('vid').paused)VID.ht=setTimeout(()=>b.classList.remove('show'),3000)}
+function vShow(){const b=$('vbox');b.classList.add('show');clearTimeout(VID.ht);if(VID.yt||!$('vid').paused)VID.ht=setTimeout(()=>b.classList.remove('show'),3000)}
 function vZoom(z){
  const b=$('vbox'),W=b.clientWidth,H=b.clientHeight;VID.z=Math.min(4,Math.max(1,z));
  const mx=(VID.z-1)*W/2,my=(VID.z-1)*H/2;VID.px=Math.min(mx,Math.max(-mx,VID.px));VID.py=Math.min(my,Math.max(-my,VID.py));
@@ -2237,10 +2266,12 @@ function vInit(){
   const s=VID.sw;VID.sw=null;
   if(!VID.pt.size&&s&&s[2]<=1.01){const dx=e.clientX-s[0],dy=e.clientY-s[1];if(Math.abs(dy)>50&&Math.abs(dy)>Math.abs(dx)*1.5)return vGo(dy<0?1:-1)}
   if(VID.pt.size||VID.mv)return;const now=Date.now();
-  if(now-VID.lt<320){VID.lt=0;vZoom(VID.z>1.01?1:2)}else VID.lt=now;
-  if(b.classList.contains('show')&&!v.paused){b.classList.remove('show');clearTimeout(VID.ht)}else vShow();
+  if(!VID.yt&&now-VID.lt<320){VID.lt=0;vZoom(VID.z>1.01?1:2)}else VID.lt=now;
+  if(b.classList.contains('show')&&(VID.yt||!v.paused)){b.classList.remove('show');clearTimeout(VID.ht)}else vShow();
  };
  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',e=>{VID.pt.delete(e.pointerId);VID.pin=null});
+ /* a tap inside the site's player moves the focus into it: keep < > and X up a little longer, then give the focus back so the next tap is seen too */
+ addEventListener('blur',()=>setTimeout(()=>{const f=$('vyt');if(f&&document.activeElement===f&&vmode()){vShow();try{f.blur()}catch(e){}}},0));
  b.addEventListener('wheel',e=>{e.preventDefault();vZoom(VID.z*Math.exp(-e.deltaY*.0015));vShow()},{passive:false});
  vUI();
  /* the saved video, if the video theme was on last time */
