@@ -39,7 +39,7 @@ body[data-skin=neon]{--bg1:#05040b;--bg2:#2c0b4e;--bg3:#0a1a3c;--ink:#fff;--ink2
 body[data-skin=photo],body[data-skin=duo]{--bg1:#140e2c;--bg2:transparent;--bg3:transparent;--ink:#fff;--ink2:#eee6ff;--acc:#ffd21f;--fr1:#ffffff38;--fr2:#ffffff14;--fre:#00000070;--bd:#0d0a24c4;--gl:#ffffff16;--pn1:#2a1f5ef0;--pn2:#18113ef0;--pnb:#ffffff70;--chip:#0000005c;--m1:#ff7ab8;--lo:#fff}
 body[data-skin=photo] #bgfx,body[data-skin=duo] #bgfx{display:none}
 /* video mode: the video sits on top, the game below, in whatever theme is chosen */
-#sap{position:fixed;left:0;top:0;width:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none}
+#sap{position:fixed;left:0;top:0;bottom:0;width:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none}
 #vbox{display:none;position:absolute;left:0;top:var(--sat,0px);width:100%;height:var(--vh,0px);background:#000;overflow:hidden;z-index:3;touch-action:none;user-select:none;-webkit-user-select:none}
 body.vmode #vbox{display:block}
 #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;pointer-events:none}
@@ -882,6 +882,7 @@ Object.entries({
  ko:['동영상 목록','이 기기','링크','기기에서','링크 붙여넣기','삭제','아직 동영상이 없어요. 기기에서 추가하거나 링크를 붙여넣으세요','재생 중'],
  zh:['视频列表','本机','链接','本机视频','粘贴链接','删除','还没有视频：从本机添加或粘贴链接','正在播放']
 }).forEach(([l,[a,b,c,d,e,f,g,h]])=>{Object.assign(T[l],{vLst:a,vOnDev:b,vLinks:c,vAddF:d,vAddL:e,vDel:f,vEmpty:g,vNow:h})});
+Object.entries({en:"Couldn't keep this video: too big, or no room left",vi:'Không lưu được video này: quá lớn hoặc hết chỗ',es:'No se pudo guardar este vídeo: demasiado grande o sin espacio',pt:'Não foi possível guardar este vídeo: grande demais ou sem espaço',fr:'Impossible de garder cette vidéo : trop lourde ou plus de place',de:'Video konnte nicht gespeichert werden: zu groß oder kein Platz mehr',id:'Video ini tidak bisa disimpan: terlalu besar atau penyimpanan penuh',ja:'この動画は保存できません（大きすぎるか空きがありません）',ko:'이 동영상을 저장할 수 없어요: 너무 크거나 공간이 없어요',zh:'无法保存这个视频：太大或空间不足'}).forEach(([l,v])=>{T[l].vSaveErr=v});
 /* the button inside the link box: paste a link / clear the box */
 Object.entries({en:['Paste','Clear'],vi:['Dán','Xóa'],es:['Pegar','Borrar'],pt:['Colar','Limpar'],fr:['Coller','Effacer'],de:['Einfügen','Löschen'],id:['Tempel','Hapus'],ja:['貼り付け','消去'],ko:['붙여넣기','지우기'],zh:['粘贴','清除']}).forEach(([l,[a,b]])=>{Object.assign(T[l],{lnkV:a,lnkX:b})});
 /* video theme */
@@ -1144,7 +1145,8 @@ function duoFit(){
 function safeBox(){
  const de=document.documentElement,sp=$('sap')?getComputedStyle($('sap')):null;let t=sp?parseFloat(sp.paddingTop)||0:0,b=sp?parseFloat(sp.paddingBottom)||0:0;
  if(navigator.standalone===true){
-  const iw=de.clientWidth||innerWidth,ih=de.clientHeight||innerHeight,land=iw>ih,S=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),gap=Math.round(S-ih);
+  /* the box a fixed element really gets (#sap runs top to bottom) and the page box: on iPhone either one can come up short of the screen */
+  const iw=de.clientWidth||innerWidth,ih=de.clientHeight||innerHeight,fh=$('sap')?$('sap').getBoundingClientRect().height:ih,land=iw>ih,S=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),gap=Math.round(S-Math.min(ih,fh||ih));
   de.style.setProperty('--fh',gap>0&&gap<=80?S+'px':'');
   if(!land){
    let m={};try{m=JSON.parse(localStorage.getItem('puzzly-sa'))||{}}catch(e){}
@@ -2093,11 +2095,13 @@ document.addEventListener('click',e=>{
  else if(a==='skin'){SET.skin=k;sv(KS,SET);applySkin();openSettings(true)}
  else if(a==='pick'){pickFor=OWN.includes(k)?k:null;$('phf').click()}
  else if(a==='crop')openCrop();
- else if(a==='pickv')$('vpf').click();
+ else if(a==='pickv')vPick(0);
  else if(a==='vlplay')vLsPlay(b.dataset.t,b.dataset.k);
  else if(a==='vldel')vLsDel(b.dataset.t,b.dataset.k);
- else if(a==='vladdf')$('vpf').click();
- else if(a==='vladdl'){closeModal();vNew(true)}
+ else if(a==='vladdf')vPick(1);
+ else if(a==='vladdl'){VID.lsLink=1;const r=$('vlrow');if(r){r.hidden=false;try{$('vll').focus({preventScroll:true})}catch(x){}}}
+ else if(a==='vlok')vLsAddLink($('vll')?.value||'');
+ else if(a==='vlpaste')vLsPaste();
  else if(a==='vlnk')vLink($('vlnk').value);
  else if(a==='vpaste')vPaste();
  else if(a==='vidon'){if(!SET.vid){SET.vid=1;sv(KS,SET);vApply();openSettings(true)}else if(vmode())vExit()}
@@ -2122,7 +2126,9 @@ async function vPaste(){
 }
 document.addEventListener('keydown',e=>{if(e.target.id==='vlnk'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();vLink(e.target.value)}});
 document.addEventListener('keydown',e=>{if(e.target.id==='vnl'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();vNGo()}});
-$('vpf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)vUse(f)});
+document.addEventListener('keydown',e=>{if(e.target.id==='vll'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();vLsAddLink(e.target.value)}});
+document.addEventListener('input',e=>{if(e.target.id==='vll')VID.lsTxt=e.target.value});
+$('vpf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';const o=VID.addOnly;VID.addOnly=0;if(f)o?vLsAddFile(f):vUse(f)});
 $('phf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)usePhoto(f)});
 $('mpf').addEventListener('change',e=>{const f=[...(e.target.files||[])];e.target.value='';if(f.length)myUse(f)});
 myInit();
@@ -2135,7 +2141,8 @@ new ResizeObserver(()=>fit()).observe($('sap'),{box:'border-box'});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){fit();setTimeout(fit,400)}});
 [300,1000,2500].forEach(ms=>setTimeout(fit,ms));
 /* the keyboard has closed: undo any scroll it caused and lay the game out again */
-addEventListener('focusout',e=>{if(e.target.id==='vlnk'||e.target.id==='vnl')setTimeout(()=>{scrollTo(0,0);fit()},350)});
+addEventListener('focusout',e=>{if(e.target.id==='vll'&&VID.lsPend){VID.lsPend=0;setTimeout(vLsRe,400)}});
+addEventListener('focusout',e=>{if(e.target.id==='vlnk'||e.target.id==='vnl'||e.target.id==='vll')setTimeout(()=>{scrollTo(0,0);fit()},350)});
 addEventListener('pagehide',()=>{save();sv(KS,SET);sv(KP,PRG)});
 document.addEventListener('visibilitychange',()=>{vVis();if(document.hidden){save();if(AC)AC.suspend().catch(()=>{});if(MY.on&&MY.el)MY.el.pause()}else{if(AC)AC.resume().catch(()=>{});if(MY.on&&SET.music)myPlay()}});
 
@@ -2200,7 +2207,7 @@ function vOpen(l){
  if(VID.url)URL.revokeObjectURL(VID.url);$('vyt')?.remove();VID.yt=l.emb?l:null;VID.url=l.src;
  const v=$('vid');if(VID.yt){v.removeAttribute('src');v.load()}else{v.src=l.src;v.playbackRate=VID.rate}vZoom(1);
 }
-/* the links played so far, newest first (up to 20): ▲▼ and a swipe on the video go through them */
+/* the links played so far, newest first (up to 50): ▲▼ and a swipe on the video go through them */
 const vList=()=>Array.isArray(SET.vlist)?SET.vlist:(SET.vlist=[]);
 /* the apps' Share button often copies a title with the link ("【title】 https://b23.tv/…"): keep only the link */
 const vUrl=x=>{x=String(x).trim();const m=x.match(/https?:\/\/[^\s<>"'，。、】）)]+/i);return m?m[0]:x};
@@ -2218,7 +2225,7 @@ async function vLink(x,keep){
   const full=l.short==='tiktok'?await vTikTok(l.src):null;if(tok!==VID.lk)return;
   l=full&&vParse(full);if(!l||l.short){VID.err=3;VID.short=x;refreshSet();return}
  }
- if(!keep)SET.vlist=[l.src,...vList().filter(s=>s!==l.src)].slice(0,20);
+ if(!keep)SET.vlist=[l.src,...vList().filter(s=>s!==l.src)].slice(0,50);
  VID.txt=null;VID.up=VID.mu=VID.wt=0;$('vid').muted=false;SET.vlink=l.src;SET.vid=1;sv(KS,SET);vOpen(l);vApply();refreshSet();vShow();
 }
 /* next (d=1) / previous (d=-1) video: inside a YouTube playlist, or else the next link in the list */
@@ -2232,8 +2239,8 @@ function vGo(d){
  const L=vList(),j=(SET.vlink?L.indexOf(SET.vlink):-1)+d;if(j<0||j>=L.length)return;
  vLink(L[j],true);
 }
-/* videos from the device: up to 10 kept in this browser (IndexedDB), newest first; ‹ › and a swipe go through them like the links */
-const VFMAX=10,vFl=()=>Array.isArray(SET.vfl)?SET.vfl:(SET.vfl=[]);
+/* videos from the device: up to 20 kept in this browser (IndexedDB), newest first; ‹ › and a swipe go through them like the links */
+const VFMAX=20,vFl=()=>Array.isArray(SET.vfl)?SET.vfl:(SET.vfl=[]);
 /* play a video kept on the device (also from a link back to a device video) */
 function vDev(id){
  return vdo('readonly',st=>st.get(id)).then(r=>{
@@ -2244,6 +2251,7 @@ function vDev(id){
 /* the video list: every video added (device and links), tap to play, bin to remove, and the two ways to add one */
 async function vLs(re){
  if(!re&&S&&SCR==='play'&&S.phase==='play'){S.phase='paused';stopTimer();pausedBySet=true;if(D)cancelDrag()}
+ if(!re){VID.lsLink=0;VID.lsTxt='';VID.lsErr='';VID.lsShort=''}
  let recs=[];try{recs=await vdo('readonly',st=>st.getAll())||[]}catch(e){}
  if(re&&!$('modal').querySelector('.vlsh'))return;
  const nm={};recs.forEach(r=>{if(r&&r.id!=null)nm[r.id]=r.name||''});
@@ -2259,6 +2267,8 @@ async function vLs(re){
  const m=$('modal'),old=m.querySelector('.vlsh'),top=old?old.scrollTop:0;
  modal(`<div class="sheet vlsh${re?' na':''}" role="dialog" aria-label="${escH(t('vLst'))}"><h2>${ic('v-list')}${t('vLst')}</h2>
  <div class="vla"><button class="chip" data-act="vladdf">${ic('i-film')}${t('vAddF')}</button><button class="chip" data-act="vladdl">${ic('v-link')}${t('vAddL')}</button></div>
+ <div class="vlnk" id="vlrow"${VID.lsLink?'':' hidden'}><span class="vin"><input type="url" id="vll" inputmode="url" enterkeyhint="done" autocomplete="off" spellcheck="false" placeholder="${escH(t('lnkH'))}" aria-label="${escH(t('lnkH'))}" value="${escH(VID.lsTxt||'')}"><button class="vpb" data-act="vlpaste" aria-label="${escH(t('lnkV'))}" title="${escH(t('lnkV'))}">${ic('i-paste')}</button></span><button class="chip" data-act="vlok" aria-label="${escH(t('vAdd'))}" title="${escH(t('vAdd'))}">${ic('v-plus')}</button></div>
+ ${VID.lsShort?`<p class="sm err">${escH(t('lnkShort'))} <a class="vopen" href="${escH(VID.lsShort)}" target="_blank" rel="noopener noreferrer">${escH(t('lnkOpen'))}</a></p>`:VID.lsErr?`<p class="sm err">${escH(VID.lsErr)}</p>`:''}
  ${dev?`<h3>${t('vOnDev')}</h3><div class="vll">${dev}</div>`:''}
  ${lnk?`<h3>${t('vLinks')}</h3><div class="vll">${lnk}</div>`:''}
  ${!dev&&!lnk?`<p class="sm">${t('vEmpty')}</p>`:''}
@@ -2266,7 +2276,7 @@ async function vLs(re){
  if(re){const x=m.querySelector('.vlsh');if(x)x.scrollTop=top}
  if(!re)vTitles();
 }
-function vLsRe(){if($('modal').querySelector('.vlsh'))vLs(true)}
+function vLsRe(){if(!$('modal').querySelector('.vlsh'))return;if(document.activeElement&&document.activeElement.id==='vll'){VID.lsPend=1;return}vLs(true)}
 function vLsPlay(kind,key){if(kind==='f')vDev(key);else vLink(key,true).then(vLsRe)}
 function vLsDel(kind,key){
  if(kind==='f'){SET.vfl=vFl().filter(k=>k!==key);if(SET.vfc===key)SET.vfc='';vdo('readwrite',st=>st.delete(key)).catch(()=>{})}
@@ -2286,7 +2296,9 @@ function vTitles(){
  });
 }
 /* + on the video: the video playing is from the device → choose another one from the device; it is a link → a box for a new link */
-function vAdd(){if(SET.vlink)vNew(true);else $('vpf').click()}
+function vAdd(){if(SET.vlink)vNew(true);else vPick(0)}
+/* the file picker: only=1 (from the video list) keeps the video in the list without playing it */
+function vPick(only){VID.addOnly=only?1:0;$('vpf').click()}
 function vNew(on){
  const n=$('vnew');if(!n)return;n.hidden=!on;$('vne').hidden=true;const i=$('vnl');
  if(!on){i.blur();return}
@@ -2320,14 +2332,14 @@ function vYt(on){
  f.addEventListener('load',()=>{vSnd();[600,1500,3000,6000].forEach(ms=>setTimeout(vSnd,ms))});
  f.src=l.emb;$('vid').after(f);vFb();
 }
-/* a link's sound is always on: the site's player is told to turn its sound on when it has loaded, again a few times after,
+/* TikTok is left alone (its player keeps its own sound button).
+   a link's sound is always on: the site's player is told to turn its sound on when it has loaded, again a few times after,
    and on every tap (browsers only allow sound after a tap, so on iPhone the first tap anywhere in the game turns it on) */
 function vSnd(){
  const f=$('vyt'),l=VID.yt;if(!f||!l||!f.contentWindow||!vmode())return;const w=f.contentWindow,h=(l.emb.match(/^https:\/\/([^/]+)/)||[])[1]||'';
  const ps=m=>{try{w.postMessage(typeof m==='string'?m:JSON.stringify(m),'*')}catch(e){}};
  if(/youtube/.test(h)){ps({event:'listening',id:'vyt'});ps({event:'command',func:'unMute',args:[]});ps({event:'command',func:'setVolume',args:[100]})}
  else if(/vimeo/.test(h)){ps({method:'setMuted',value:false});ps({method:'setVolume',value:1})}
- else if(/tiktok/.test(h)){try{w.postMessage({type:'unMute','x-tiktok-player':true},'*')}catch(e){}}
  else if(/dailymotion/.test(h)){ps('unmute');ps({command:'muted',parameters:[false]})}
 }
 /* YouTube says when it is muted (e.g. it started silently because there was no tap yet): ask it to turn the sound back on */
@@ -2359,14 +2371,33 @@ async function vUse(f){
  VID.err=0;VID.tmp=0;
  if(!(/^video\//.test(f.type)||/\.(mp4|m4v|webm|mov|ogv)$/i.test(f.name))){VID.err=1;refreshSet();return}
  vNew(false);vSet(f);const v=$('vid');v.muted=false;VID.up=VID.mu=VID.wt=0;VID.txt=null;SET.vlink='';SET.vfc='';SET.vid=1;sv(KS,SET);vApply();vPlay();refreshSet();vShow();
- const id='v'+Date.now();
- try{
-  await vdo('readwrite',st=>st.put({id,blob:f,name:f.name}));
-  const old=vFl().filter(k=>k!==id),drop=old.slice(VFMAX-1);SET.vfl=[id,...old.slice(0,VFMAX-1)];if(!SET.vlink)SET.vfc=id;sv(KS,SET);vNav();
-  if(drop.length)vdo('readwrite',st=>{drop.forEach(k=>st.delete(k))}).catch(()=>{});
- }catch(e){VID.tmp=1;refreshSet()}
+ try{const id=await vStore(f);if(!SET.vlink){SET.vfc=id;sv(KS,SET)}vNav()}catch(e){VID.tmp=1;refreshSet()}
  vLsRe();
 }
+/* keep a video from the device in this browser, first in the list (the oldest goes past 20) */
+async function vStore(f){
+ const id='v'+Date.now();
+ await vdo('readwrite',st=>st.put({id,blob:f,name:f.name}));
+ const old=vFl().filter(k=>k!==id),drop=old.slice(VFMAX-1);SET.vfl=[id,...old.slice(0,VFMAX-1)];sv(KS,SET);
+ if(drop.length)vdo('readwrite',st=>{drop.forEach(k=>st.delete(k))}).catch(()=>{});
+ return id;
+}
+/* from the video list: add without playing */
+async function vLsAddFile(f){
+ VID.lsErr='';
+ if(!(/^video\//.test(f.type)||/\.(mp4|m4v|webm|mov|ogv)$/i.test(f.name))){VID.lsErr=t('vidErr');vLsRe();return}
+ try{await vStore(f);vNav()}catch(e){VID.lsErr=t('vSaveErr')}
+ vLsRe();
+}
+async function vLsAddLink(x){
+ x=vUrl(x);VID.lsErr='';VID.lsShort='';if(!x){$('vll')?.focus();return}
+ const tok=VID.lsTok=(VID.lsTok||0)+1;let l=vParse(x);
+ if(l&&l.short){const full=l.short==='tiktok'?await vTikTok(l.src):null;if(tok!==VID.lsTok)return;l=full&&vParse(full);if(!l||l.short){VID.lsShort=x;l=null}}
+ if(!l){if(!VID.lsShort)VID.lsErr=t('lnkErr');VID.lsTxt=x}
+ else{SET.vlist=[l.src,...vList().filter(s=>s!==l.src)].slice(0,50);sv(KS,SET);VID.lsTxt='';VID.lsLink=0;vNav()}
+ $('vll')?.blur();await vLs(true);if(l)vTitles();
+}
+async function vLsPaste(){let s='';try{s=(await navigator.clipboard.readText()).trim()}catch(e){}const i=$('vll');if(!i)return;if(s){i.value=s;VID.lsTxt=s;vLsAddLink(s)}else i.focus()}
 /* X on the video: video mode off (the theme stays as it is; the video stays saved and the Video card brings it back) */
 function vExit(){vNew(false);SET.vid=0;sv(KS,SET);$('vbox').classList.remove('show');vApply();refreshSet()}
 const vT=s=>{s=Math.max(0,s|0);const h=s/3600|0,m=(s%3600)/60|0,x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
@@ -2408,7 +2439,7 @@ function vInit(){
   else if(k==='speed'){VID.rate=VSP[(VSP.indexOf(VID.rate)+1)%VSP.length];v.playbackRate=VID.rate}
   else if(k==='mute'){VID.wt=0;v.muted=!v.muted;VID.mu=v.muted;if(!VID.up&&v.paused)vPlay()}
   else if(k==='fit')vZoom(1);
-  else if(k==='pick')$('vpf').click();
+  else if(k==='pick')vPick(0);
   else if(k==='exit')return vExit();
   else if(k==='add')return vAdd();
   else if(k==='list')return vLs();
