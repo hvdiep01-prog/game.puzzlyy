@@ -616,7 +616,7 @@ body[data-dark="1"] .gau i:nth-child(1){--c:#2d4fe0}
 body[data-dark="1"] .gau i:nth-child(2){--c:#a52a78}
 body[data-dark="1"] .gau i:nth-child(3){--c:#5b31c4}
 body[data-dark="1"] .gau i:nth-child(4){--c:#0c8a86}
-.gsq{position:absolute;aspect-ratio:1;border:1.5px solid var(--gwr);background:linear-gradient(135deg,var(--a),var(--b));rotate:var(--r);translate:calc(var(--tx)*var(--k)*-1px) calc(var(--ty)*var(--k)*-1px);transition:translate .4s cubic-bezier(.2,.8,.3,1)}
+.gsq{position:absolute;aspect-ratio:1;border:1.5px solid var(--gwr);background:linear-gradient(135deg,var(--a),var(--b));rotate:var(--r);translate:calc(var(--tx)*var(--k)*-1px) calc(var(--ty)*var(--k)*-1px);transition:translate .9s cubic-bezier(.25,.8,.35,1)}
 .gsq::after{content:'';position:absolute;inset:-1.5px;border-radius:inherit;background:linear-gradient(135deg,var(--a2),var(--b2));opacity:0;animation:gtn var(--d) ease-in-out var(--dl) infinite}
 @keyframes gtn{0%,100%{opacity:0}50%{opacity:1}}
 .g1{left:7.14%;top:6.25%;width:54.76%;border-radius:21.7%;--r:-14deg;--k:16;--d:34s;--dl:-3s}
@@ -1886,9 +1886,9 @@ function renderLevels(){
 }
 function renderPlay(anim){mood();drawBoard();drawTray(anim);hud()}
 function rerender(){if(SCR==='home')renderHome();else if(SCR==='levels')renderLevels();else if(S){drawBoard();drawTray(false);hud()}}
-function buildBg(){const pl=pal();let h='';for(let i=0;i<16;i++)h+=`<i class="fl" style="left:${rnd(0,96).toFixed(1)}%;--s:${rnd(14,46)|0}px;--d:${rnd(14,30).toFixed(1)}s;--dl:-${rnd(0,30).toFixed(1)}s;--r:${rnd(-360,360)|0}deg;--c:${pl[i%7]}"></i>`;$('bgfx').innerHTML=h;buildSnow()}
+function buildBg(){const pl=pal();let h='';for(let i=0;i<16;i++)h+=`<i class="fl" style="left:${rnd(0,96).toFixed(1)}%;--s:${rnd(14,46)|0}px;--d:${rnd(24,48).toFixed(1)}s;--dl:-${rnd(0,48).toFixed(1)}s;--r:${rnd(-360,360)|0}deg;--c:${pl[i%7]}"></i>`;$('bgfx').innerHTML=h;buildSnow()}
 /* falling snowflakes for the snow theme (made once; CSS shows them only in that theme) */
-function buildSnow(){const e=$('snow');if(e.childElementCount)return;let h='';for(let i=0;i<46;i++){const s=rnd(2,6.5);h+=`<i style="--x:${rnd(0,100).toFixed(1)}%;--s:${s.toFixed(1)}px;--o:${(.35+s/11).toFixed(2)};--d:${rnd(9,20).toFixed(1)}s;--dl:-${rnd(0,20).toFixed(1)}s;--dx:${rnd(-30,30)|0}px"></i>`}e.innerHTML=h}
+function buildSnow(){const e=$('snow');if(e.childElementCount)return;let h='';for(let i=0;i<46;i++){const s=rnd(2,6.5);h+=`<i style="--x:${rnd(0,100).toFixed(1)}%;--s:${s.toFixed(1)}px;--o:${(.35+s/11).toFixed(2)};--d:${rnd(15,32).toFixed(1)}s;--dl:-${rnd(0,32).toFixed(1)}s;--dx:${rnd(-30,30)|0}px"></i>`}e.innerHTML=h}
 function applySkin(){applyTheme();buildBg();rerender();duoFit()}
 /* theme name + colour variables + photo background; also run on start-up */
 function applyTheme(){
@@ -1916,7 +1916,7 @@ addEventListener('deviceorientation',e=>{
  if(SET.skin!=='glass'||e.beta==null||e.gamma==null||calm())return;
  if(TILT.b0==null){TILT.b0=e.beta;TILT.g0=e.gamma;$('gwp').classList.remove('auto')}
  TILT.b0+=(e.beta-TILT.b0)*.008;TILT.g0+=(e.gamma-TILT.g0)*.008;
- tiltSet(cl1((e.gamma-TILT.g0)/20),cl1((e.beta-TILT.b0)/20));
+ tiltSet(cl1((e.gamma-TILT.g0)/20)*.45,cl1((e.beta-TILT.b0)/20)*.45); /* the squares move less than half as far as before for the same tilt */
 });
 /* iPhone only lets a page read the tilt after the player allows it, and the question has to come from a tap: ask once, on a tap while the glass theme is on */
 function askTilt(){
