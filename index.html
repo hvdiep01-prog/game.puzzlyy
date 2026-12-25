@@ -266,9 +266,12 @@ body[data-skin=glass] #tut{background:var(--sht);box-shadow:0 10px 30px #0003}
 .b::before,.b::after{content:'';position:absolute;pointer-events:none}
 /* gem: a cut stone with four bevelled sides (light top/left, dark right/bottom) around a flat face.
    Drawn with gradients in percentages so it looks the same on the board, in the tray and while dragging */
-body[data-skin=candy] .b,body[data-skin=photo] .b,body[data-skin=color] .b,body[data-skin=mosaic] .b,body[data-skin=duo] .b,.pv .b.k-candy,.pv .b.k-photo{border:0;border-radius:5%;background:conic-gradient(from -45deg,color-mix(in srgb,var(--c),#fff 50%) 0 90deg,color-mix(in srgb,var(--c),#000 20%) 0 180deg,color-mix(in srgb,var(--c),#000 42%) 0 270deg,color-mix(in srgb,var(--c),#fff 22%) 0);box-shadow:0 0 2px #0009} /* shadow all round, not downwards: the gaps across and down look the same */
-body[data-skin=candy] .b::before,body[data-skin=photo] .b::before,body[data-skin=color] .b::before,body[data-skin=mosaic] .b::before,body[data-skin=duo] .b::before,.pv .b.k-candy::before,.pv .b.k-photo::before{inset:16%;border-radius:2%;background:linear-gradient(135deg,color-mix(in srgb,var(--c),#fff 18%),var(--c) 55%,color-mix(in srgb,var(--c),#000 10%));border:0;box-shadow:none}
+body[data-skin=candy] .b,body[data-skin=photo] .b,body[data-skin=color] .b,body[data-skin=mosaic] .b,body[data-skin=duo] .b,.pv .b.k-candy,.pv .b.k-photo{border:0;border-radius:5%;background:conic-gradient(from -45deg,color-mix(in srgb,var(--c),#fff var(--bv1,50%)) 0 90deg,color-mix(in srgb,var(--c),#000 var(--bv2,20%)) 0 180deg,color-mix(in srgb,var(--c),#000 var(--bv3,42%)) 0 270deg,color-mix(in srgb,var(--c),#fff var(--bv4,22%)) 0);box-shadow:0 0 2px #0009} /* shadow all round, not downwards: the gaps across and down look the same */
+body[data-skin=candy] .b::before,body[data-skin=photo] .b::before,body[data-skin=color] .b::before,body[data-skin=mosaic] .b::before,body[data-skin=duo] .b::before,.pv .b.k-candy::before,.pv .b.k-photo::before{inset:16%;border-radius:2%;background:linear-gradient(135deg,color-mix(in srgb,var(--c),#fff var(--bv5,18%)),var(--c) 55%,color-mix(in srgb,var(--c),#000 var(--bv6,10%)));border:0;box-shadow:none}
 body[data-skin=candy] .b::after,body[data-skin=photo] .b::after,body[data-skin=color] .b::after,body[data-skin=mosaic] .b::after,body[data-skin=duo] .b::after,.pv .b.k-candy::after,.pv .b.k-photo::after{content:none}
+/* Default and Photo themes: square corners and lighter, more saturated bevels (less white mixed into the light sides, less black into the dark sides) */
+body[data-skin=candy] .b,body[data-skin=photo] .b,.pv .b.k-candy,.pv .b.k-photo{--bv1:40%;--bv2:15%;--bv3:32%;--bv4:14%;--bv5:9%;--bv6:6%;border-radius:0}
+body[data-skin=candy] .b::before,body[data-skin=photo] .b::before,.pv .b.k-candy::before,.pv .b.k-photo::before{border-radius:0}
 body[data-skin=pastel] .b,.pv .b.k-pastel{border:0;border-radius:15%;background:linear-gradient(color-mix(in srgb,var(--c),#fff 18%),var(--c));box-shadow:inset 0 -5px 0 color-mix(in srgb,var(--c),#000 14%),0 0 1.5px color-mix(in srgb,var(--c),#000 25%)}
 body[data-skin=pastel] .b::after,.pv .b.k-pastel::after{inset:22%;border-radius:20%;background:none;border:2.5px solid #ffffffa8;box-shadow:none}
 body[data-skin=pastel] .b::before,.pv .b.k-pastel::before{content:'';inset:10% 70% 70% 12%;border-radius:50%;background:#ffffffd8;border:0;box-shadow:none}
@@ -278,6 +281,44 @@ body[data-skin=neon] .b::before,.pv .b.k-neon::before{content:none}
 .b.ghost{opacity:.38}
 .b.hot{animation:hotp .5s ease-in-out infinite alternate}
 @keyframes hotp{from{filter:brightness(1.2)}to{filter:brightness(1.55) saturate(1.2)}}
+/* line-clear preview: a neon frame round each line the piece would fill, in the rainbow or in the piece's own colour, its light radiating a little way out
+   (a soft glow fading away with no edge), a thin frame swelling outwards, sparks drifting off.
+   The glow is blurred rings, masked off the inside with xor alone: Safari ignores other mask-composite modes such as intersect */
+.lfx{position:absolute;z-index:3;pointer-events:none;--ga:#ffa0ff,#ffb6ee 12%,#ffcaa8 20%,#ffe27c 27%,#ffff6a 34%,#ffff64 56%,#d6ff5c 66%,#b4ff8c 75%,#8cffcc 83%,#66fff2 91%,#55ffff;--gb:#ec6cc8,#f4806a 14%,#f49a4a 23%,#eec23a 34%,#e0d832 47%,#bee23a 58%,#9ae63a 68%,#7ede64 78%,#64da98 87%,#50d4c8;--gc:#ffcbff,#ffd7f6 12%,#ffe2cf 20%,#ffefb7 27%,#ffffad 34%,#ffffaa 56%,#e8ffa5 66%,#d6ffc0 75%,#c0ffe3 83%,#abfff8 91%,#a2ffff}
+.lfx.r{left:0;width:384px;top:calc(var(--i)*48px);height:calc(var(--n)*48px);--dir:90deg}
+.lfx.c{top:0;height:384px;left:calc(var(--i)*48px);width:calc(var(--n)*48px);--dir:180deg}
+/* the piece's own colour --k in place of the rainbow, like neon: a pale core and bloom, the glow in the colour itself, a bright rim inside,
+   all of it a little brighter than the blocks (those layers are set below, after the rainbow's) */
+.lfx.own{--ka:color-mix(in srgb,var(--k),#fff 35%);--kc:color-mix(in srgb,var(--k),#fff 55%);--ki:color-mix(in srgb,var(--k),#fff 30%);--ga:var(--ka),var(--ka);--gb:var(--k),var(--k);--gc:var(--kc),var(--kc);--gi:var(--ki),var(--ki)}
+.lfx s{position:absolute;text-decoration:none}
+.lfx .lfo{inset:-44px;padding:44px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:lfb 1.5s ease-in-out infinite alternate}
+@keyframes lfb{from{opacity:.8}to{opacity:1}}
+.lfx .lfo s{border-style:solid;border-image:linear-gradient(var(--dir),var(--gb)) 1}
+.lfx .lfo .o1{inset:33px;border-width:11px;filter:blur(9px)}
+.lfx .lfo .o2{inset:40px;border-width:5px;filter:blur(2.5px)}
+/* the glow spills a little way in over the blocks */
+.lfx .lfi{inset:-2px;border:10px solid;border-image:linear-gradient(var(--dir),var(--gi,var(--gb))) 1;filter:blur(6px)}
+/* the line round the blocks: a near-white rainbow core in a bloom of its own */
+.lfx .lfh{inset:-2px;border:4px solid;border-image:linear-gradient(var(--dir),var(--ga)) 1;filter:blur(2px)}
+.lfx .lfl{inset:-.75px;border:1.5px solid;border-image:linear-gradient(var(--dir),var(--gc)) 1}
+/* the own colour's layers: brighter, the line a touch bolder, the rim inside narrower */
+.lfx.own .lfo .o1{filter:blur(9px) brightness(1.25)}
+.lfx.own .lfo .o2{filter:blur(2.5px) brightness(1.4)}
+.lfx.own .lfi{border-width:7px;filter:blur(3.5px) brightness(1.4)}
+.lfx.own .lfh{inset:-2.5px;border-width:5px;filter:blur(2px) brightness(1.4)}
+.lfx.own .lfl{inset:-1px;border-width:2px;filter:brightness(1.4)}
+/* on Pastel's light ground light colours would vanish: the colour itself, made more vivid instead */
+body[data-skin=pastel] .lfx.own{--ka:var(--k);--kc:color-mix(in srgb,var(--k),#fff 25%);--ki:var(--k)}
+body[data-skin=pastel] .lfx.own .lfo .o1{filter:blur(9px) saturate(2.2)}
+body[data-skin=pastel] .lfx.own .lfo .o2{filter:blur(2.5px) saturate(2.4)}
+body[data-skin=pastel] .lfx.own .lfi{filter:blur(3.5px) saturate(2.4)}
+body[data-skin=pastel] .lfx.own .lfh{filter:blur(2px) saturate(2.6)}
+body[data-skin=pastel] .lfx.own .lfl{filter:saturate(2.6)}
+.lfx .lfe{inset:-.5px;border:1px solid;border-image:linear-gradient(var(--dir),var(--ga)) 1;filter:drop-shadow(0 0 1px #ffffff80);opacity:0;animation:lex 1.2s cubic-bezier(.2,.55,.4,1) infinite}
+@keyframes lex{0%{opacity:1;transform:none}55%{opacity:.6}100%{opacity:0;transform:scale(var(--sx),var(--sy))}}
+.lfx .lfp{width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:.5px;background:var(--c);box-shadow:0 0 3px var(--c);opacity:0;animation:lsp var(--d) ease-out var(--dl) infinite}
+@keyframes lsp{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(var(--mx),var(--my))}}
+.b.ghost.hot{opacity:.95;animation:none}
 .b.drop{animation:drop .28s cubic-bezier(.3,1.6,.5,1)}
 @keyframes drop{from{transform:scale(.55)}}
 .b.pop{animation:pop .36s forwards}
@@ -324,8 +365,12 @@ body[data-skin=pastel] .beam{mix-blend-mode:normal}
 .sp.l2{--z:42px;--d:1.25s;color:#ffb12e;text-shadow:0 4px 0 #7a2c00,0 0 18px #ff8a1f}
 .sp.l3{--z:54px;--d:1.5s;color:#fff;text-shadow:0 4px 0 #a3006b,0 0 16px #ff3fd2,0 0 36px #ff3fd2;animation-name:spBig}
 @keyframes spBig{0%{scale:.2;opacity:0;rotate:-10deg}12%{scale:1.4;opacity:1;rotate:6deg}24%{scale:1;rotate:0deg}82%{opacity:1}100%{translate:0 -90px;opacity:0}}
-.cb{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;font:800 26px/1 var(--f);color:#fff;white-space:nowrap;background:linear-gradient(#ff9a3c,#ff4f1f);padding:6px 16px 6px 10px;border-radius:99px;box-shadow:0 4px 0 #a32a00,0 0 18px #ff6a1f99;animation:cbIn 1.1s forwards}
-.cb svg{width:24px;height:24px}
+/* the floating "Combo xN": up to x6 white and middling for 1s, from x7 yellow edged in black, bigger, for 1.5s;
+   from x13 red, from x19 purple, from x27 every letter its own colour of the rainbow */
+.cb{position:absolute;transform:translate(-50%,-50%);font:800 30px/1 var(--f);color:#fff;white-space:nowrap;text-shadow:0 2px 0 #0007,0 0 12px #0009;animation:cbIn 1s forwards}
+.cb.cbx{font-size:42px;color:#ffd83a;-webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:0 4px 0 #000;animation-duration:1.5s}
+.cb.cbred{color:#ff4a4a}
+.cb.cbpur{color:#c56cff}
 @keyframes cbIn{0%{scale:0}15%{scale:1.2}25%{scale:1}80%{opacity:1}100%{opacity:0;translate:0 -30px}}
 .lost{position:absolute;transform:translate(-50%,-50%);font:800 22px/1 var(--f);color:#fff;white-space:nowrap;background:#000a;padding:7px 16px;border-radius:99px;animation:cbIn 1.1s forwards}
 .flash{position:absolute;width:100%;height:100%;background:radial-gradient(circle at 50% 45%,#fff,#fff0 62%);animation:flash .55s forwards}
@@ -980,14 +1025,14 @@ const ic=id=>`<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 
 /* ---------- themes ---------- */
 const SKINS=[
- {id:'candy',pal:['#ff3b3b','#ff8a1f','#ffd21f','#6fdc2a','#22b8ff','#ff3fd2','#9b5cff'],bg:'radial-gradient(circle at 50% 0,#4a2fa8,#1a1040 75%)',wave:'triangle'},
+ {id:'candy',pal:['#e2414c','#e47929','#e4b338','#62be48','#25c1c6','#2b6cd5','#8b5edc'],bg:'radial-gradient(circle at 50% 0,#4a2fa8,#1a1040 75%)',wave:'triangle'},
  {id:'pastel',pal:['#ff9aa8','#ffc085','#ffe07a','#9fe09a','#8cc9f5','#c2a5ff','#f5a3d6'],bg:'linear-gradient(#fff7dc,#ffd6e6)',wave:'sine'},
  {id:'neon',pal:['#ff2e88','#ff9f1c','#f5f749','#39ff14','#00e5ff','#bf5fff','#4d7cff'],bg:'linear-gradient(#34105c,#06050d)',wave:'triangle'},
  /* iPhone-style frosted glass; its card background comes from CSS (light / dark) */
  {id:'glass',pal:['#ff453a','#ff9f0a','#ffd60a','#30d158','#64d2ff','#0a84ff','#bf5af2'],bg:'',wave:'sine'},
  /* snowy night: blocks of clear coloured ice */
  {id:'snow',pal:['#ff7aa8','#ffa25c','#ffd84a','#4fe0b0','#5cc8ff','#6f86ff','#b583ff'],bg:'radial-gradient(circle at 30% 35%,#fff 0 1.4px,transparent 2px) 0 0/18px 18px,radial-gradient(circle at 70% 75%,#ffffffb0 0 1px,transparent 1.6px) 0 0/26px 26px,linear-gradient(#2a4590,#070f26)',wave:'sine'},
- {id:'photo',pal:['#ff3b3b','#ff8a1f','#ffd21f','#6fdc2a','#22b8ff','#ff3fd2','#9b5cff'],bg:'',wave:'sine'},
+ {id:'photo',pal:['#e2414c','#e47929','#e4b338','#62be48','#25c1c6','#2b6cd5','#8b5edc'],bg:'',wave:'sine'},
  {id:'color',pal:[],bg:'',wave:'triangle'},
  {id:'mosaic',pal:['#ff4d5e','#ff9a2e','#ffd23a','#5fd65a','#2fb6ff','#ff5fc8','#8f6bff'],bg:'linear-gradient(#2d3c8f,#121733)',wave:'triangle'},
  {id:'duo',pal:['#ff4d5e','#ff9a2e','#ffd23a','#5fd65a','#2fb6ff','#ff5fc8','#8f6bff'],bg:'',wave:'sine'},
@@ -1458,7 +1503,10 @@ function scorePop(pts,x,y){
  if(lv>=2)SND.coin();
  const sc=$('score');sc.style.setProperty('--bs',1.08+lv*.08);sc.classList.remove('bump');void sc.offsetWidth;sc.classList.add('bump');
 }
-function comboTxt(c){const b=rel($('board'));fxEl('cb',`${ic('flame')}Combo x${c}`,b.x+b.w/2,b.y+b.h*.62,1200)}
+const CBR=['#ff4a4a','#ff9a2e','#ffe14d','#5fe35a','#38d9ff','#4d8bff','#c56cff'];
+function comboTxt(c){const b=rel($('board')),big=c>=7,t=`Combo x${c}`;let j=0;
+ const h=c>=27?[...t].map(ch=>ch===' '?ch:`<span style="color:${CBR[j++%7]}">${ch}</span>`).join(''):t;
+ fxEl(c>=27?'cb cbx':c>=19?'cb cbx cbpur':c>=13?'cb cbx cbred':big?'cb cbx':'cb',h,b.x+b.w/2,b.y+b.h*.62,big?1500:1000)}
 function flash(o){const e=fxEl('flash','',0,0,600);e.style.setProperty('--fo',o)}
 function shake(k){if(calm())return;const m=$('mid');m.classList.remove('shk1','shk2','shk3');void m.offsetWidth;m.classList.add('shk'+k)}
 function toast(a,b,c){const bd=rel($('board'));fxEl('toast',`<b>${a}</b><span>${b}</span>${c?`<small>${c}</small>`:''}`,bd.x+bd.w/2,bd.y+bd.h*.45,2500)}
@@ -1628,11 +1676,41 @@ function drawBoard(o={}){
  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
   const k=r*N+c,v=S.grid[r][c],g=o.ghost&&o.ghost.cells.has(k),hot=o.hot&&(o.hot.rows.includes(r)||o.hot.cols.includes(c));
   let inner='';const xs=`;--r:${r};--k:${c}`;
-  if(v>=0)inner=blk(hot?o.ghost.c:v,(hot?'hot ':'')+(o.drop&&o.drop.has(k)?'drop':''),xs);
+  if(v>=0)inner=blk(hot?o.ghost.c:v,o.drop&&o.drop.has(k)?'drop':'',xs);
   else if(g)inner=blk(o.ghost.c,'ghost'+(hot?' hot':''),xs);
   h+=`<div class="cell${S.tut&&v<0&&!g&&r>2&&r<5&&c>2&&c<5?' tgap':''}">${inner}</div>`;
  }
+ if(o.hot&&o.ghost&&(o.hot.rows.length||o.hot.cols.length))h+=lineFx(o.hot,o.ghost.c);
  $('board').innerHTML=h;
+}
+/* the neon line's pale rainbow, as [where 0..1, r, g, b] */
+const LFA=[[0,255,160,255],[.12,255,182,238],[.2,255,202,168],[.27,255,226,124],[.34,255,255,106],[.56,255,255,100],[.66,214,255,92],[.75,180,255,140],[.83,140,255,204],[.91,102,255,242],[1,85,255,255]];
+/* the colour of rainbow R at t, mixed with white by w */
+function lfxC(R,t,w){let i=1;while(i<R.length-1&&R[i][0]<t)i++;const a=R[i-1],b=R[i],k=Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0])));
+ return'rgb('+[1,2,3].map(j=>Math.round((a[j]+(b[j]-a[j])*k)*(1-w)+255*w)).join(',')+')'}
+function lineFx(hot,ci){
+ const f=x=>x.toFixed(1),nl=hot.rows.length+hot.cols.length;
+ /* the rainbow for three lines or more, and now and then for two (1 in 3) or one (1 in 5); otherwise the piece's own colour.
+    Chosen once a drag for each number of lines, so the look holds still while the piece moves about */
+ let rb=nl>=3;if(!rb){const m=D?(D.lfr=D.lfr||{}):{};if(m[nl]==null)m[nl]=Math.random()<(nl===2?1/3:1/5);rb=m[nl]}
+ /* the thin frame swelling out: always with the rainbow, from two lines with the own colour */
+ const fr=rb||nl>=2,k=rb?'':`;--k:${pal()[ci]}`;
+ const one=(cls,i,n)=>{
+  const row=cls==='r',W=row?N*48:n*48,H=row?n*48:N*48,P=2*(W+H);
+  /* a point on the frame at distance q round it: where it sits, the way out (deg), and where it falls on the rainbow */
+  const at=q=>{let x,y,a,t;
+   if(q<W){t=q/W;x=f(t*100)+'%';y='0px';a=0}
+   else if((q-=W)<H){t=q/H;x='100%';y=f(t*100)+'%';a=90}
+   else if((q-=H)<W){t=1-q/W;x=f(t*100)+'%';y='100%';a=180}
+   else{q-=W;t=1-q/H;x='0px';y=f(t*100)+'%';a=-90}
+   return{x,y,a,c:row?(a===90?1:a===-90?0:t):(a===0?0:a===180?1:t)}};
+  let h='';
+  /* sparks just outside, drifting away from the frame */
+  for(let j=0;j<22;j++){const p=at(Math.random()*P),r=p.a*Math.PI/180,d=rnd(2,12),m=rnd(6,16),sx=Math.sin(r),sy=-Math.cos(r);
+   h+=`<s class="lfp" style="left:calc(${p.x} + ${f(sx*d)}px);top:calc(${p.y} + ${f(sy*d)}px);--c:${rb?lfxC(LFA,p.c,rnd(.3,.8)):`color-mix(in srgb,var(--k),#fff ${Math.round(rnd(30,80))}%)`};--s:${f(rnd(1.1,2.3))}px;--d:${f(rnd(1.6,2.8))}s;--dl:-${f(rnd(0,2.8))}s;--mx:${f(sx*m+rnd(-3,3))}px;--my:${f(sy*m+rnd(-3,3))}px"></s>`}
+  return`<i class="lfx ${cls}${rb?'':' own'}" style="--i:${i};--n:${n};--sx:${(W+20)/W};--sy:${(H+20)/H}${k}"><s class="lfo"><s class="o1"></s><s class="o2"></s></s><s class="lfi"></s>${h}${fr?'<s class="lfe"></s>':''}<s class="lfh"></s><s class="lfl"></s></i>`};
+ /* every line its own frame, so lines side by side show it between them too */
+ return hot.rows.map(i=>one('r',i,1)).join('')+hot.cols.map(i=>one('c',i,1)).join('');
 }
 function pieceHTML(p){const sh=SH[p.s],[h,w]=sz(sh),set=new Set(sh.map(([a,b])=>a*w+b));return Array.from({length:h*w},(_,i)=>`<div class="cell">${set.has(i)?blk(p.c):''}</div>`).join('')}
 function drawTray(anim){
@@ -1703,7 +1781,7 @@ function clearFx(cells,rows,cols,ci,n,pts,perfect,cc){
  SND.clear(n,S.combo);if(S.combo>1)SND.combo(S.combo);
  buzz(k>=5?[40,30,70]:k>=3?[30,25,40]:30);
  setTimeout(()=>{praise(w,k);SND.praise(k);tierFx(k,{open})},140);
- if(S.combo>=10){const c=S.combo;setTimeout(()=>comboTxt(c),330)} /* combo x2 to x9: no floating "Combo" text, only from x10 */
+ if(S.combo>1){const c=S.combo;setTimeout(()=>comboTxt(c),330)}
  const b=rel($('board')),m=cells.size,py0=b.y+b.h*.4;
  let px=b.x+(sx/m+.5)*b.w/N,py=b.y+(sy/m+.5)*b.h/N;if(Math.abs(py-py0)<55)py=py0+64;
  setTimeout(()=>scorePop(pts,px,py),60);
@@ -2221,7 +2299,7 @@ function vParse(x){
  if(h==='fb.watch'||(/(^|\.)facebook\.com$/.test(h)&&/^\/share\/[vr]\//.test(p)))return{short:'fb',src:u.href};
  if(/(^|\.)facebook\.com$/.test(h)){
   const v=u.searchParams.get('v'),id=(p.match(/\/(?:videos|reels?)\/(?:[^/]+\/)?(\d{6,})/)||[])[1]||(/^\/(watch|video\.php)/.test(p)&&/^\d{6,}$/.test(v||'')?v:'');
-  if(!id)return null;const tall=/\/reels?\//.test(p),f=tall?`https://www.facebook.com/reel/${id}`:/\/videos\//.test(p)?'https://www.facebook.com'+p.replace(/\/?$/,'/'):`https://www.facebook.com/watch/?v=${id}`,[w,hh]=tall?[267,476]:[560,315];
+  if(!id)return null;const tall=/\/reels?\//.test(p),f=tall?`https://www.facebook.com/reel/${id}`:/\/videos\//.test(p)?'https://www.facebook.com'+p.replace(/\/?$/,'/'):`https://www.facebook.com/watch/?v=${id}`,[w,hh]=[560,315]; /* reels too get the wide player: many are landscape, and a tall player crops them; a tall reel is shown whole with dark sides */
   return{emb:`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(f)}&show_text=false&autoplay=true&width=${w}&height=${hh}`,fb:[w,hh],src:f};
  }
  /* short links from the apps' Share button: the page can't follow them itself, vLink tries to look them up */
